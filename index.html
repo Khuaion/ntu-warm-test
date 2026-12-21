@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NTU WARM 測試原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--coral:#F0643C;--coral-d:#B9431F;--coral-l:#FFE8DF;--ink:#2A1F1A;--ink2:#6B5A50;--ink3:#9C8B81;--line:#EFE2D9;--surf:#FFF7F3;--g:#1FA971;--g-l:#DCF4E8;--y:#E2A200;--y-l:#FFF0C4;--r:#E5484D;--r-l:#FDE3E4;--stage:#2B1E18;--num:"Fredoka","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font:16px/1.5 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stage{height:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#46322a 0,var(--stage) 62%)}
+.wrap{position:relative;width:calc(412px*var(--s,1));height:calc(866px*var(--s,1))}
+.device{position:absolute;left:0;top:0;width:412px;height:866px;transform:scale(var(--s,1));transform-origin:0 0;background:#110d0b;border-radius:60px;padding:11px;box-shadow:0 0 0 2px #5a463c,0 30px 60px rgba(0,0,0,.35)}
+.phone{position:relative;width:390px;height:844px;border-radius:49px;overflow:hidden;background:#fff;isolation:isolate}
+.island{position:absolute;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#110d0b;z-index:80}
+.status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;font:600 16px/1 var(--num);z-index:79;pointer-events:none}
+.status svg{display:block}
+.screen{position:absolute;top:50px;left:0;right:0;bottom:84px;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.phone.no-tabs .screen{bottom:0}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;padding:6px 6px 24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:#fff;z-index:20}
+.phone.no-tabs .tabs{display:none}
+.tabs button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--ink3);border-radius:14px}
+.tabs button.on{color:var(--coral-d);font-weight:700}
+.tabs button.on svg{color:var(--coral)}
+.dotb{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#1a1411;z-index:90;pointer-events:none}
+.hd{flex:none;padding:6px 18px 10px}
+.hd h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:.02em}
+.hd-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 18px 22px;scrollbar-width:thin;scrollbar-color:#E4C9BA transparent;overscroll-behavior:contain}
+.body::-webkit-scrollbar{width:6px}.body::-webkit-scrollbar-thumb{background:#E4C9BA;border-radius:3px}
+body.native .body{scrollbar-width:none}body.native .body::-webkit-scrollbar{display:none}
+.sheet,.modal{overscroll-behavior:contain}
+.top{flex:none;display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 12px}
+.top .tt{margin:0;font-size:18px;flex:1}
+.icon-btn{width:44px;height:44px;border:0;background:none;border-radius:14px;display:grid;place-items:center;flex:none}
+.icon-btn:active{background:var(--surf)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;vertical-align:middle}
+.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;border:0;font-weight:700;font-size:16px}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.coral:active{background:var(--coral-d)}
+.btn.line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost{background:none;color:var(--ink2);font-weight:500}
+.btn.wait{background:var(--surf);color:var(--ink2);border:1.5px dashed var(--ink3)}
+.btn.big{width:100%;min-height:52px;border-radius:26px;font-size:17px}
+.mini{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:500;flex:none}
+.muted{color:var(--ink2);font-size:14px;margin:4px 0 12px}
+.bar{display:block;height:8px;border-radius:4px;background:#F2E5DC;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--coral);transition:width .5s}
+.bar.lg{height:14px;border-radius:7px}
+.lightbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;border-radius:22px;border:1.5px solid var(--line);background:#fff;font-size:13px;line-height:1.15;font-weight:500;text-align:left}
+.lightbtn .dot{width:18px;height:18px;box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--line)}
+.where{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin:8px 0 0;font-size:13px;color:var(--ink2)}
+.where svg{color:var(--coral)}
+.clockp{margin-left:auto;font:600 14px/1 var(--num);padding:6px 10px;border-radius:10px;background:var(--surf);border:1px solid var(--line);color:var(--ink)}
+.chans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chans button{min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 4px}
+.chans svg{width:16px;height:16px;color:var(--ink3)}
+.room{position:relative;height:330px;margin-top:12px;border-radius:22px;background:#FFF4EE;background-image:linear-gradient(#F7E6DC 1px,transparent 1px),linear-gradient(90deg,#F7E6DC 1px,transparent 1px);background-size:27px 27px;border:1.5px solid #F2DED2;overflow:hidden}
+.podium{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:4px 26px;border-radius:8px;background:var(--ink);color:#fff;font-size:12px;letter-spacing:.2em}
+.desk{position:absolute;left:3%;right:3%;height:10px;border-radius:5px;background:#EAD6C9}
+.tbl{position:absolute;width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid #ECD3C4;transform:translate(-50%,-50%)}
+.seat{position:absolute;width:14px;height:14px;border-radius:50%;background:#EBD8CC;transform:translate(-50%,-50%)}
+.p{position:absolute;width:42px;height:42px;padding:0;border:0;background:none;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.p svg{border-radius:50%}
+.p.g svg{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--g)}
+.p.y svg{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--y)}
+.p.ok::after{content:"已回戳";position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#fff;background:var(--coral);border-radius:8px;padding:1px 6px}
+.p.me svg{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--coral)}
+.p.me b{position:absolute;bottom:-14px;font-size:11px;background:var(--coral);color:#fff;border-radius:8px;padding:0 7px;line-height:16px}
+.p.me.hid{opacity:.45}
+.help{position:absolute;right:9px;bottom:9px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font:600 18px/1 var(--num)}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--r-l);color:#9B2226;font-size:14px}
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.hw,.extra{border:1.5px solid var(--line);background:#fff;border-radius:16px;text-align:left;padding:10px 14px;min-height:56px}
+.hw b{display:block;font-size:15px}
+.hw span{display:block;font-size:13px;color:var(--ink2);line-height:1.4}
+.extra{font-weight:700;font-size:15px;background:var(--surf)}
+.ov{position:absolute;inset:0;z-index:60;display:none}
+.ov.on{display:block}
+.scrim{position:absolute;inset:0;background:rgba(31,21,16,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:80%;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:26px 20px 34px;animation:up .22s ease-out}
+.sheet::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#E6D6CB}
+.modal{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%);max-height:86%;overflow-y:auto;background:#fff;border-radius:26px;padding:24px 20px 16px;animation:pop .2s ease-out}
+.sheet h3,.modal h3{margin:0 0 4px;font-size:20px;line-height:1.3;display:flex;align-items:center;gap:6px}
+.modal .btn.big+.btn,.sheet .btn.big+.btn{width:100%;margin-top:4px}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes pop{from{transform:translateY(-46%) scale(.96);opacity:0}}
+.legend{list-style:none;padding:0;margin:14px 0 8px;display:grid;gap:10px}
+.legend li{display:flex;align-items:center;gap:10px;font-size:17px}
+.legend .dot{width:18px;height:18px}
+.radios{display:grid;gap:8px;margin:6px 0 16px}
+.radio{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer}
+.radio:has(input:checked){border-color:var(--coral);background:var(--coral-l)}
+.radio input{width:20px;height:20px;accent-color:var(--coral);margin:0}
+.radio .dot{width:16px;height:16px}
+.radio span{font-size:15px;line-height:1.35}
+.radio small{display:block;color:var(--ink2);font-size:13px}
+.list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.list li{padding:12px 14px;border-radius:14px;background:var(--surf);font-size:15px}
+.list li small{display:block;color:var(--ink2);font-size:13px}
+.msg1{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.msg1 p{margin:0;font-size:15px}
+.msg1 small{color:var(--ink2);font-size:12px}
+.pin{margin:10px 0 6px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--coral);background:var(--coral-l);display:flex;align-items:center;gap:10px;font-size:14px}
+.pin b{display:block;font-size:15px}
+details{border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin-top:8px}
+summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:15px;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary small{color:var(--ink3);font-weight:400;flex:none}
+details p{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.banner{position:absolute;top:54px;left:10px;right:10px;z-index:70;display:none;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:20px;background:var(--ink);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:down .25s ease-out}
+.banner.on{display:flex}
+.banner div{flex:1}
+.banner b{display:block;font-size:15px}
+.banner small{font-size:13px;opacity:.8}
+.banner .btn{min-height:38px;padding:0 14px;font-size:14px}
+.banner .bx{width:36px;height:36px;border:0;background:none;color:#fff;display:grid;place-items:center;border-radius:50%}
+@keyframes down{from{transform:translateY(-20px);opacity:0}}
+.toast{position:absolute;left:50%;bottom:100px;transform:translate(-50%,10px);z-index:75;max-width:330px;width:max-content;padding:10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.phone.no-tabs .toast{bottom:40px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;font-size:13px;font-weight:700}
+.badge.g{background:var(--g-l);color:#11704A}.badge.y{background:var(--y-l);color:#7A5600}
+.badge .dot{width:10px;height:10px}
+.petlv{margin-left:auto;display:flex;align-items:center;gap:6px;font:600 13px/1 var(--num);color:var(--ink2)}
+.petlv svg{color:var(--coral)}
+.petlv .bar{width:70px}
+.photo{height:184px;border-radius:24px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 35%,#fff);margin-top:2px}
+.photo svg{border-radius:50%;box-shadow:0 0 0 6px #fff}
+.namerow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 6px}
+.namerow h2{margin:0;font-size:28px;line-height:1.1}
+.namerow small{color:var(--ink2);font-size:14px}
+.facts{display:grid;gap:14px;margin-top:12px;padding-bottom:60px}
+.lbl{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 12px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:14px}
+.chip.hl{background:var(--coral-l);border-color:#F6B9A4;color:var(--coral-d);font-weight:700}
+.same{display:flex;align-items:center;gap:4px;margin:6px 0 0;font-size:13px;color:var(--coral-d);font-weight:500}
+.chatfab{position:absolute;right:18px;bottom:20px;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(42,31,26,.14)}
+.chatfab.on{background:var(--coral);color:#fff;border-color:var(--coral)}
+.badge.r{margin-left:auto}
+.askcard{border:1.5px solid var(--line);border-radius:22px;padding:16px;margin-top:6px}
+.askcard h3{margin:0 0 8px;font-size:20px}
+.askcard textarea{width:100%;border:0;border-bottom:1.5px solid var(--line);resize:none;font-size:16px;line-height:1.55;font-family:inherit;color:var(--ink);padding:6px 0 10px;outline:none;background:none}
+.askcard textarea:focus{border-bottom-color:var(--coral)}
+.tiphd{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.tiphd b{display:flex;align-items:center;gap:6px;font-size:15px}
+.tiphd b svg{color:var(--coral)}
+.tips{display:grid;gap:8px}
+.tip{text-align:left;padding:11px 14px;border-radius:14px;border:1.5px solid #F6C8B7;background:var(--coral-l);font-size:15px;line-height:1.45;width:100%}
+.hint{font-size:12px;color:var(--ink3);margin:10px 0 0}
+.askbody .btn.big{margin-top:16px}
+.poked{display:grid;place-items:center;margin:4px 0 10px}
+.poked svg.hand{color:var(--coral);animation:poke 1s ease-in-out 2}
+@keyframes poke{50%{transform:translate(6px,-6px)}}
+.chatTop .who{flex:1;line-height:1.25}
+.chatTop .who b{display:block;font-size:17px}
+.chatTop .who small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}
+.chatTop .who .dot{width:8px;height:8px}
+.msgs{display:flex;flex-direction:column;gap:8px;padding-top:6px;background:#FFFBF9;border-top:1px solid var(--line)}
+.common{align-self:stretch;margin:4px 0 6px;padding:10px 12px;border-radius:14px;background:var(--surf);border:1px dashed #EBC8B8;font-size:13px;color:var(--ink2);line-height:1.5}
+.common b{color:var(--coral-d)}
+.b{max-width:80%;padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:var(--coral);color:#fff;border-bottom-right-radius:6px}
+.b.them{align-self:flex-start;background:#F1E8E2;border-bottom-left-radius:6px}
+.sys{align-self:center;margin:2px 0;padding:5px 12px;border-radius:999px;background:#F4EBE5;color:var(--ink2);font-size:12px;border:0;text-align:center}
+button.sys{color:var(--coral-d);font-weight:700;min-height:32px}
+.typing{display:flex;gap:4px;padding:13px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.composer{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 30px;border-top:1px solid var(--line);background:#fff}
+.aibtn{display:flex;align-items:center;gap:3px;height:44px;padding:0 12px;border-radius:22px;border:1.5px solid #F6C8B7;background:var(--coral-l);color:var(--coral-d);font:600 14px/1 var(--num);flex:none}
+.composer input{flex:1;height:44px;border-radius:22px;border:0;background:#F4ECE6;padding:0 16px;font-size:16px;font-family:inherit;color:var(--ink)}
+.sendbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--coral);color:#fff;display:grid;place-items:center;flex:none}
+.grp{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--ink2)}
+.sub{margin:4px 0 10px;font-size:16px;font-weight:700}
+.frow{width:100%;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;margin-bottom:10px;border-radius:20px;border:1.5px solid var(--line);background:#fff;text-align:left}
+.frow svg.av{flex:none}
+.fname{flex:1}
+.fname b{display:block;font-size:17px}
+.fname small{font-size:13px;color:var(--ink2)}
+.fname em{font:600 15px var(--num);font-style:normal;color:var(--coral-d)}
+.frow .bar{width:66px}
+.frow>svg:last-child{color:var(--ink3);flex:none}
+.empty{color:var(--ink2);font-size:15px;padding:20px 0}
+.nest{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:4px;padding:18px 10px 12px;border-radius:24px;background:var(--surf);border:1.5px solid var(--line)}
+.egg{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;font-size:14px;font-weight:700}
+.egg small{font:500 12px var(--num);color:var(--ink3)}
+.egg.lock{opacity:.5}
+.egg.cur small{color:var(--coral-d)}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:14px 0 4px}
+.pp{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--ink2);gap:2px}
+.pl{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-bottom:5px}
+.pl b{font:600 15px var(--num);color:var(--coral-d)}
+.petpts{margin:6px 0 0;text-align:center;font-size:14px;color:var(--ink2)}
+.petpts b{font:600 18px var(--num);color:var(--ink)}
+.sech{display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px}
+.sech h3{margin:0;font-size:19px}
+.icon-btn.sm{width:40px;height:40px}
+.near{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:var(--coral-l);margin-bottom:10px}
+.near b{display:block;font-size:15px}
+.near small{display:block;font-size:13px;color:var(--ink2);margin:2px 0 8px}
+.sim{min-height:36px;padding:0 12px;border-radius:12px;border:1.5px dashed var(--coral-d);background:#fff;color:var(--coral-d);font-size:13px;font-weight:700}
+.task{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;border:1.5px solid var(--line);margin-bottom:8px}
+.task.locked{background:#FBF7F5;color:var(--ink3)}
+.tico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--surf);color:var(--coral-d)}
+.task.locked .tico{color:var(--ink3);background:#F3ECE8}
+.task b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px}
+.task small{display:block;font-size:12px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.task.locked small{color:var(--ink3)}
+.risk{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:var(--g-l);color:#11704A}
+.risk.r2{background:var(--y-l);color:#7A5600}.risk.r3{background:var(--r-l);color:#9B2226}
+.task .mini{font-size:12px;padding:0 10px}
+.nestpet{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;font-weight:700;font-size:15px}
+.nestpet small{font-size:12px;color:var(--coral-d);font-weight:500}
+.phones{display:flex;justify-content:center;gap:18px;margin:14px 0 6px}
+.ph{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.ph span{width:78px;height:124px;border-radius:16px;border:3px solid var(--ink);display:grid;place-items:center;background:var(--surf)}
+.loc{display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;color:var(--ink2);margin:6px 0 14px}
+.loc svg{color:var(--coral)}
+.done{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;margin:4px auto 10px}
+.center{text-align:center}
+.center h3{justify-content:center}
+.feelrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 6px}
+.feel{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:12px;line-height:1.2}
+.feel[aria-pressed=true]{border-color:var(--coral);background:var(--coral-l);color:var(--coral-d);font-weight:700}
+.field{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.5;font-family:inherit;resize:none;color:var(--ink);margin:6px 0 12px}
+.field.one{min-height:44px}
+.rec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.rec p{margin:0;font-size:14px}
+.rec small{color:var(--ink3);font-size:12px}
+.eggl{display:grid;gap:10px;margin:12px 0}
+.erow{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:16px;background:var(--surf)}
+.erow b{font-size:15px}
+.erow small{font:500 12px var(--num);color:var(--coral-d);margin-left:6px}
+.erow p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.steps{margin:10px 0 6px;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.hatch{position:relative;height:170px;display:grid;place-items:center}
+.hatch .eg{animation:shake .45s ease-in-out 3,gone .3s 1.4s forwards}
+.hatch .born{position:absolute;opacity:0;transform:scale(.4);animation:born .5s 1.6s forwards}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes gone{to{opacity:0;transform:scale(1.3)}}
+@keyframes born{to{opacity:1;transform:none}}
+.petstage{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:24px;background:var(--surf);border:1.5px solid var(--line)}
+.petstage .pet.bounce{animation:bounce .5s}
+@keyframes bounce{40%{transform:translateY(-12px)}}
+.pname h2{margin:0;font-size:26px}
+.pname>small{display:block;font-size:12px;color:var(--ink2);margin-bottom:8px}
+.stat{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-top:6px}
+.care{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.care button{min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:700}
+.care .go{grid-column:1/-1;background:var(--coral);color:#fff;border-color:var(--coral)}
+.skills{margin:14px 0 0;display:grid;gap:8px}
+.skills div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:14px}
+.skills dt{font-weight:700}
+.skills dd{margin:0;color:var(--ink2)}
+.feed h3{font-size:15px;margin:16px 0 6px}
+.feed p{margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.pick{display:flex;gap:8px;align-items:center;margin:4px 0 14px;flex-wrap:wrap}
+.pick button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:500}
+.pick button svg:last-child{width:16px;height:16px;color:var(--ink3)}
+.cat{font-size:15px;font-weight:700;color:var(--coral-d)}
+.places,.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.place,.game{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 12px;border-radius:18px;border:1.5px solid var(--line);background:#fff}
+.place small{font:600 13px var(--num);color:var(--coral-d)}
+.place b,.game b{font-size:14px}
+.pic,.gpic{width:100%;height:58px;display:grid;place-items:center}
+.place.other{justify-content:center;font-weight:700;background:var(--surf)}
+.ar{position:absolute;inset:0;overflow:hidden;background:#CFE5F2}
+.scene{position:absolute;inset:0}
+.scene svg{width:100%;height:100%;display:block}
+.arTop{position:absolute;top:6px;left:10px;right:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;z-index:3}
+.arTop .icon-btn{background:rgba(255,255,255,.9)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;background:rgba(255,255,255,.92);font-size:13px;font-weight:700}
+.arSide{position:absolute;right:10px;top:120px;display:grid;gap:10px;z-index:3}
+.arSide button{width:62px;min-height:62px;border-radius:16px;border:0;background:rgba(255,255,255,.94);font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.frame{position:absolute;left:44px;right:84px;top:200px;height:300px;border-radius:24px;background:linear-gradient(var(--coral),var(--coral)) 0 0/34px 4px,linear-gradient(var(--coral),var(--coral)) 0 0/4px 34px,linear-gradient(var(--coral),var(--coral)) 100% 0/34px 4px,linear-gradient(var(--coral),var(--coral)) 100% 0/4px 34px,linear-gradient(var(--coral),var(--coral)) 0 100%/34px 4px,linear-gradient(var(--coral),var(--coral)) 0 100%/4px 34px,linear-gradient(var(--coral),var(--coral)) 100% 100%/34px 4px,linear-gradient(var(--coral),var(--coral)) 100% 100%/4px 34px;background-repeat:no-repeat;z-index:2}
+.arBottom{position:absolute;left:0;right:0;bottom:34px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3}
+.arBottom b{padding:3px 12px;border-radius:12px;background:rgba(255,255,255,.92);font-size:13px}
+.scan{width:78px;height:78px;border-radius:50%;border:6px solid #fff;background:var(--coral);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.radar{position:absolute;left:50%;top:330px;width:240px;height:240px;margin:-120px 0 0 -120px;z-index:2}
+.radar i{position:absolute;inset:0;border-radius:50%;border:4px solid var(--coral);animation:ring 1.4s ease-out infinite}
+.radar i:nth-child(2){animation-delay:.45s}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}
+.mon{position:absolute;left:50%;top:210px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;width:260px}
+.mon .hp{width:200px;height:12px;border-radius:6px;background:rgba(255,255,255,.8);overflow:hidden;border:2px solid var(--ink)}
+.mon .hp i{display:block;height:100%;background:var(--r);transition:width .2s}
+.mon .nm{padding:4px 12px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
+.monbtn{position:relative;border:0;background:none;padding:0}
+.monbtn:active svg{transform:scale(.95)}
+.dmg{position:absolute;left:62%;top:90px;font:600 22px var(--num);color:var(--coral-d);text-shadow:0 2px 0 #fff;animation:dmg .7s forwards;pointer-events:none;white-space:nowrap}
+.dmg.f{color:#11704A;left:8%;top:120px}
+@keyframes dmg{to{transform:translateY(-46px);opacity:0}}
+.found{position:absolute;left:24px;right:24px;bottom:150px;z-index:4;padding:16px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.found p{margin:0 0 10px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--surf);border:1.5px solid var(--line);margin-bottom:14px}
+.seg button{min-height:40px;border-radius:12px;border:0;background:none;font-size:14px;font-weight:500;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--coral-d);font-weight:700;box-shadow:0 2px 6px rgba(42,31,26,.1)}
+.vs{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 4px}
+.vs .pp{gap:4px;padding:8px;border-radius:20px;border:2px solid transparent}
+.vs .pp.act{border-color:var(--coral);background:var(--coral-l)}
+.vs .pp b{font-size:14px;color:var(--ink)}
+.turn{margin:8px 0 12px;font-size:16px;font-weight:700;min-height:24px;text-align:center}
+.board{display:grid;grid-template-columns:repeat(3,92px);grid-template-rows:repeat(3,92px);justify-content:center;gap:0}
+.cell{border:0;background:none;display:grid;place-items:center;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.cell:nth-child(3n){border-right:0}
+.cell:nth-child(n+7){border-bottom:0}
+.cell:not(:disabled):hover{background:var(--surf)}
+.row2{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.reward{margin:10px auto 0;padding:8px 14px;border-radius:14px;background:var(--coral-l);color:var(--coral-d);font-size:14px;font-weight:700;width:max-content;max-width:100%}
+.mode{text-align:center;font-size:13px;color:var(--ink3);margin:14px 0 0}
+.roll{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--ink);color:#fff;margin-bottom:10px}
+.roll b{display:block;font-size:15px}
+.roll small{display:block;font-size:12px;opacity:.85}
+.roll .btn{min-height:40px;padding:0 14px;font-size:14px;margin-left:auto;flex:none}
+.roll.rolled{background:var(--g-l);color:#11704A;padding:8px 14px}
+.roll.rolled small{opacity:1}
+.lk{display:inline-flex}
+.lk svg{width:14px!important;height:14px!important}
+.coin{display:inline-flex;align-items:center;gap:4px;font:600 14px var(--num);padding:4px 10px;border-radius:12px;background:var(--y-l);color:#7A5600;flex:none}
+.qcard{border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.qcard.teach{border-color:#F6B9A4;background:var(--coral-l)}
+.qhd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.qhd .tag{margin-left:auto}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--y-l);color:#7A5600;white-space:nowrap}
+.tag.t{background:var(--ink);color:#fff;margin-left:0}
+p.q{margin:0 0 8px;font-size:15px;font-weight:500}
+.ans{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.qcard.teach .ans{border-top-color:#F6C8B7}
+.ans small{display:block;color:var(--ink3);font-size:12px}
+.ans p{margin:0}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.qrow .btn{min-height:40px;font-size:15px}
+.qin{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:16px;font-family:inherit;color:var(--ink);resize:none;margin-top:4px;background:#fff}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-size:15px;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--coral);flex:none}
+.lockbar{display:flex;gap:6px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surf);border:1.5px dashed var(--ink3);font-size:14px;margin:10px 0}
+.cid{display:inline-block;font:600 16px var(--num);padding:8px 14px;border-radius:12px;background:var(--g-l);color:#11704A;margin:6px 0}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lt{display:inline-grid;place-items:center;border-radius:50%;color:#fff;flex:none;vertical-align:middle}
+.lt.g{background:var(--g)}.lt.y{background:var(--y)}.lt.r{background:var(--r)}
+.p .lt{position:absolute;right:-4px;bottom:-4px;box-shadow:0 0 0 2px #fff}
+.lightbtn b{display:block;font-size:13px;white-space:nowrap}
+.lightbtn small{display:block;font-size:11px;color:var(--ink3);font-weight:400}
+.maphint{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:9px 12px;border-radius:14px;background:#FFF1EA;color:var(--ink);font-size:14px;line-height:1.4}.maphint svg{width:18px;height:18px;flex:none;color:var(--coral)}.maphint b{color:var(--coral-d)}
+.maplegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 2px 0;font-size:13px;color:var(--ink2)}
+.maplegend span{display:inline-flex;align-items:center;gap:5px}
+.maplegend b{color:var(--ink)}
+.badge .lt{margin-left:-2px}
+.mebtn{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:none;margin-left:auto;flex:none}
+.mebtn svg{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--coral);border-radius:50%}
+.p.me{cursor:pointer}
+button.chip{font:inherit;font-size:14px;cursor:pointer;color:var(--ink2);background:#fff;border:1.5px dashed #D9C6BA;display:inline-flex;align-items:center;gap:4px;min-height:34px}
+button.chip::before{content:"+";font-weight:700;color:var(--ink3)}
+button.chip.hl{background:var(--coral);border:1.5px solid var(--coral);color:#fff;font-weight:700}
+button.chip.hl::before{content:"✓";color:#fff}
+.chip.ro{background:#F3EEEA;border-color:transparent;color:var(--ink2)}
+.field,.qin,.composer input,.askcard textarea{background-color:#fff;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+.field::placeholder,.qin::placeholder{color:var(--ink3);-webkit-text-fill-color:var(--ink3)}
+.mehead{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.mefield{margin-bottom:16px}
+.mefield .field{margin:0}
+.mefield .qrow .field{flex:1}
+.grpcard{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:16px;border:1.5px solid #F6B9A4;background:var(--coral-l);text-align:left;margin-bottom:10px}
+.grpcard b{display:block;font-size:15px}
+.grpcard small{display:block;font-size:12px;color:var(--ink2)}
+.grpcard>span{margin-left:auto;font-weight:700;color:var(--coral-d);white-space:nowrap;display:flex;align-items:center}
+.members{display:flex;align-items:center;margin:4px 0 2px}
+.members svg{margin-right:-8px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.members small{margin-left:16px;font-size:13px;color:var(--ink2)}
+.seek{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.seek b{display:flex;align-items:center;gap:6px;font-size:15px}
+.seek small{display:block;font-size:13px;color:var(--ink2);line-height:1.4}
+.ginfo{padding:12px 14px;border-radius:16px;background:var(--coral-l);margin:0 0 12px}
+.ginfo b{display:block;font-size:16px}
+.ginfo small{display:block;font-size:13px;color:var(--ink2)}
+.joined{padding:12px 14px;border-radius:16px;background:var(--g-l);color:#11704A;margin:0 0 12px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+.sw{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
+.sw.locked::after{content:attr(data-price);position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:600 10px var(--num);background:var(--y-l);color:#7A5600;border-radius:6px;padding:0 4px;white-space:nowrap}
+.sw.locked{opacity:.75}
+.hairs{display:flex;gap:10px}
+.hairs button{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0;display:grid;place-items:center}
+.hairs button[aria-pressed=true]{border-color:var(--coral);background:var(--coral-l)}
+.shoprow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.shoprow small{display:block;font-size:12px;color:var(--ink3)}
+.shopprev{display:grid;place-items:center;margin:4px 0 6px}
+.coursebtn{display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 6px 0 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--ink)}
+.coursebtn svg{width:15px;height:15px;color:var(--ink3)}
+.tbtns{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.tbtns .mini{justify-content:center;min-height:30px}
+.modtog,.mod{display:none!important}
+body.native{overflow:hidden}
+body.native .stage{display:block;background:#fff}
+body.native .wrap{width:100%;height:100%}
+body.native .device{position:static;transform:none;width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;background:#fff}
+body.native .phone{width:100%;height:100%;border-radius:0}
+body.native .island,body.native .status,body.native .homebar{display:none}
+body.native .screen{top:0}
+body.native .tabs{height:72px;padding-bottom:12px}
+body.native .screen{bottom:72px}
+body.native .phone.no-tabs .screen{bottom:0}
+body.native .banner{top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wrap" id="wrap">
+    <div class="device">
+      <div class="phone" id="phone">
+        <div class="island" aria-hidden="true"></div>
+        <div class="status" aria-hidden="true"><span id="sclock">13:25</span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#2A1F1A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#2A1F1A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#2A1F1A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#2A1F1A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.3 1.3a4.7 4.7 0 0 0-6.6 0zM1 4.4a9.9 9.9 0 0 1 14 0l-1.3 1.3a8.1 8.1 0 0 0-11.4 0z" fill="#2A1F1A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#2A1F1A" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#2A1F1A"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="#2A1F1A" opacity=".4"/></svg></span></div>
+        <div class="screen" id="screen"></div>
+        <nav class="tabs" id="tabs" aria-label="主選單"></nav>
+        <div class="ov" id="ov"></div>
+        <div class="banner" id="banner" role="status"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="homebar" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <button class="modtog" id="modtog" aria-hidden="true" tabindex="-1"></button>
+  <aside class="mod" id="mod" aria-hidden="true"><div id="scnList"></div><b id="logn">0</b><textarea id="logbox" class="sr" readonly tabindex="-1"></textarea></aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const HINT=!/hint=0/.test(location.search);const phone=$('#phone'),screen=$('#screen'),ov=$('#ov'),banner=$('#banner'),toastEl=$('#toast'),tabsEl=$('#tabs');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(d,w=22,sw=2)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+ back:ic('<path d="M15 5l-7 7 7 7"/>',24,2.4),
+ chev:ic('<path d="M6 9l6 6 6-6"/>',18),
+ right:ic('<path d="M9 6l6 6-6 6"/>',20),
+ pin:ic('<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',16),
+ heart:ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',18),
+ chat:ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="3"/>',24),
+ spark:ic('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6z"/>',18),
+ send:ic('<path d="M4 12l16-8-6 16-2.5-6.5z"/>',20),
+ lock:ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',22),
+ check:ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.6),
+ bigcheck:ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>',34,3),
+ x:ic('<path d="M6 6l12 12M18 6L6 18"/>',20),
+ refresh:ic('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',15),
+ help:ic('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17h.01" stroke-width="2.8"/>',24),
+ poke:ic('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.8-2.4L4.6 15.8a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/>',20),
+ plus:ic('<path d="M12 5v14M5 12h14"/>',18),
+ lockS:ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',14),
+ pinBig:ic('<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',60,1.8),
+ coin:'<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#F3C969" stroke="#B07A12" stroke-width="1.6"/><circle cx="10" cy="10" r="4.2" fill="none" stroke="#B07A12" stroke-width="1.4"/></svg>',
+ scan:ic('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/>',34),
+ tLobby:ic('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20l2-4M16 20l-2-4M7 9h6M7 12h4"/>',26),
+ tFriends:ic('<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M11 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/>',26),
+ tAdv:ic('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',26),
+ tGames:ic('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><path d="M15.5 11.5h.01M18 13.5h.01" stroke-width="2.8"/>',26)
+};
+const TICON={
+ answers:ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8.5l1.5 1.5 3-3M8.5 15h7"/>',26),
+ seat:ic('<path d="M5 12V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 12h18v4H3zM5 16v3M19 16v3M12 6v6"/>',26),
+ lunch:ic('<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>',26),
+ contact:ic('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h3.5M14.5 13.5h2.5"/>',26),
+ cafe:ic('<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',26)
+};
+const HAIR=['','<path d="M7 15c1-8 25-8 26 0-5-3-10-4-13-1-3-3-9-2-13 1z" fill="#2A1F1A" opacity=".85"/>','<circle cx="20" cy="4.5" r="5" fill="#2A1F1A" opacity=".85"/><path d="M6 16c2-9 26-9 28 0-8-4-20-4-28 0z" fill="#2A1F1A" opacity=".85"/>','<path d="M6 17c0-9 7-13 15-12 7 1 13 5 13 12-6-5-12-6-17-3-4-2-8-1-11 3z" fill="#2A1F1A" opacity=".85"/>'];
+const ME={courses:['普通心理學','程式設計','微積分甲上','大一國文','大一英文'],interests:['Podcast','羽毛球','追劇','散步']};
+const P={
+ you:{name:'你',color:'#F3E3D3',hair:1},
+ lin:{name:'小林',dept:'心理系 大一',color:'#EBD9C6',hair:1,light:'green',traits:['慢熟','講話溫和','筆記控'],interests:['Podcast','羽毛球','手沖咖啡'],courses:['普通心理學','程式設計','微積分甲上','大一英文']},
+ zhe:{name:'阿哲',dept:'資工系 大一',color:'#F6E9DE',hair:3,light:'yellow',traits:['有點害羞','好相處'],interests:['桌遊','追劇','籃球'],courses:['普通心理學','計算機概論']},
+ pin:{name:'品妤',dept:'社工系 大一',color:'#E8D6C4',hair:2,light:'green',traits:['開朗','愛分享'],interests:['烘焙','散步','韓團'],courses:['普通心理學','大一國文']},
+ yu:{name:'宥辰',dept:'經濟系 大一',color:'#F3E3D3',hair:0,light:'yellow',traits:['安靜','認真'],interests:['跑步','Podcast'],courses:['普通心理學','微積分甲上']},
+ mia:{name:'Mia',dept:'外文系 大一',color:'#EBD9C6',hair:2,light:'green',traits:['健談','好奇心強'],interests:['電影','攝影'],courses:['普通心理學','大一英文']},
+ an:{name:'小安',dept:'生科系 大一',color:'#F6E9DE',hair:1,light:'yellow',traits:['慢熟','溫和'],interests:['爬山','追劇'],courses:['普通心理學','普通化學']},
+ bo:{name:'柏翰',dept:'機械系 大一',color:'#E8D6C4',hair:3,light:'yellow',traits:['冷靜','有點宅'],interests:['模型','電玩'],courses:['普通心理學','微積分甲上']},
+ zq:{name:'芷晴',dept:'政治系 大一',color:'#F3E3D3',hair:2,light:'green',traits:['活潑','熱心'],interests:['辯論','羽毛球'],courses:['普通心理學','大一國文']},
+ ye:{name:'小葉',dept:'社工系 大一',color:'#EBD9C6',hair:2,light:'green',traits:['溫柔'],interests:['桌遊'],courses:['大一國文']},
+ kai:{name:'凱翔',dept:'資工系 大一',color:'#EBD9C6',hair:3,light:'yellow',traits:['冷靜','有點宅'],interests:['電玩','籃球'],courses:['普通心理學','程式設計']},
+ ting:{name:'庭萱',dept:'經濟系 大一',color:'#F6E9DE',hair:2,light:'green',traits:['開朗','好相處'],interests:['追劇','手搖飲'],courses:['普通心理學','程式設計']},
+ hao:{name:'浩',dept:'電機系 大一',color:'#F3E3D3',hair:0,light:'yellow',traits:['安靜'],interests:['跑步','攝影'],courses:['普通心理學']},
+ wei:{name:'偉倫',dept:'物理系 大一',color:'#E8D6C4',hair:1,light:'green',traits:['健談','熱心'],interests:['桌遊','羽毛球'],courses:['普通心理學']},
+ qi:{name:'琪琪',dept:'外文系 大一',color:'#EBD9C6',hair:2,light:'yellow',traits:['有點害羞','溫柔'],interests:['散步','電影'],courses:['普通心理學']},
+ ta:{name:'助教',color:'#F6E9DE',hair:0},
+ hong:{name:'小紅',dept:'經濟系 大一',color:'#E8D6C4',hair:1,light:'yellow',traits:['爽朗'],interests:['籃球'],courses:['微積分甲上']}
+};
+function av(id,sz=40){const p=id==='you'&&typeof S!=='undefined'?S.me:(P[id]||P.you);return avT(p.color,p.hair,sz)}
+function avT(color,hair,sz){return `<svg class="av" viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${color}"/>${HAIR[hair||0]}<circle cx="14.5" cy="21.5" r="2.1" fill="#2A1F1A"/><circle cx="25.5" cy="21.5" r="2.1" fill="#2A1F1A"/><path d="M16 27.5q4 3 8 0" stroke="#2A1F1A" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="11" cy="26.5" r="2.4" fill="#F0643C" opacity=".22"/><circle cx="29" cy="26.5" r="2.4" fill="#F0643C" opacity=".22"/></svg>`}
+const anonAv=(sz=28)=>`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#E6DCD5"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="#9C8B81" font-family="Fredoka,sans-serif">?</text></svg>`;
+const SKIN={def:'#FFF8EF',pink:'#FFE1E8',sky:'#DCECFB',milk:'#F3E2CE',lav:'#ECE2F8'};
+const PITEMS={acc:[['cap','學士帽',30],['scarf','圍巾',20],['bow','蝴蝶結',15],['glasses','圓眼鏡',15]],skin:[['def','原色',0],['pink','粉紅',25],['sky','天空藍',25],['milk','奶茶',25],['lav','薰衣草',25]]};
+const ACC={scarf:'<path d="M58 138q42 18 84 0v13q-42 18-84 0z" fill="#E5484D" stroke="#2A1F1A" stroke-width="3" stroke-linejoin="round"/><path d="M118 148l8 22h-14z" fill="#E5484D" stroke="#2A1F1A" stroke-width="2.5" stroke-linejoin="round"/>',
+ glasses:'<g fill="rgba(255,255,255,.35)" stroke="#2A1F1A" stroke-width="3"><circle cx="79" cy="108" r="12"/><circle cx="121" cy="108" r="12"/></g><path d="M91 107h18" stroke="#2A1F1A" stroke-width="3"/>',
+ bow:'<g transform="translate(132 70) rotate(20)" fill="#EFA7B5" stroke="#2A1F1A" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0l-18-11v22z"/><path d="M0 0l18-11v22z"/><circle r="5"/></g>',
+ cap:'<path d="M54 44l46-18 46 18-46 18z" fill="#2A1F1A"/><path d="M76 52v14q24 10 48 0V52" fill="#2A1F1A"/><path d="M142 46v20" stroke="#F3C969" stroke-width="3"/><circle cx="142" cy="69" r="4.5" fill="#F3C969"/>'};
+const FLOWER='<g fill="#F0643C" stroke="#2A1F1A" stroke-width="2.5"><circle cx="100" cy="32" r="8"/><circle cx="112" cy="40" r="8"/><circle cx="107" cy="54" r="8"/><circle cx="93" cy="54" r="8"/><circle cx="88" cy="40" r="8"/></g><circle cx="100" cy="45" r="6" fill="#F3C969" stroke="#2A1F1A" stroke-width="2.5"/>';
+function petSvg(sz=170,f){const o=f||{},acc=o.acc||[];return `<svg class="pet" viewBox="0 0 200 200" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="100" cy="176" rx="74" ry="14" fill="#EBCDB9"/><path d="M100 46c34 0 58 44 58 80 0 30-26 46-58 46s-58-16-58-46c0-36 24-80 58-80z" fill="${SKIN[o.skin||'def']}" stroke="#2A1F1A" stroke-width="4"/><path d="M48 156c12 13 30 18 52 18s40-5 52-18" fill="none" stroke="#C98F6E" stroke-width="11" stroke-linecap="round"/><path d="M71 110q8-9 16 0M113 110q8-9 16 0" stroke="#2A1F1A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M88 126q12 16 24 0z" fill="#2A1F1A"/><path d="M94 132q6 5 12 0" stroke="#F0643C" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="68" cy="126" r="8" fill="#F0643C" opacity=".28"/><circle cx="132" cy="126" r="8" fill="#F0643C" opacity=".28"/>${acc.includes('cap')?'':FLOWER}${['scarf','glasses','bow','cap'].filter(k=>acc.includes(k)).map(k=>ACC[k]).join('')}</svg>`}
+function eggSvg(kind,w){const c={pet:['#FFF8EF','#F0643C'],elf:['#E6DAF7','#7D5BC6'],beast:['#F7DFA0','#B07A12']}[kind];return `<svg class="eg" viewBox="0 0 100 120" width="${w}" height="${w*1.2}" aria-hidden="true"><ellipse cx="50" cy="113" rx="34" ry="6" fill="#EAD7CB"/><path d="M50 8C72 8 90 46 90 72c0 24-18 40-40 40S10 96 10 72C10 46 28 8 50 8z" fill="${c[0]}" stroke="#2A1F1A" stroke-width="3"/>${kind==='pet'?'<text x="50" y="84" text-anchor="middle" font-size="40" font-family="Fredoka,sans-serif" font-weight="600" fill="#F0643C">?</text>':`<path d="M13 64l9-8 9 8 9-8 10 8 10-8 9 8 9-8 9 8" fill="none" stroke="${c[1]}" stroke-width="4" stroke-linejoin="round"/>`}</svg>`}
+const LOC={
+ palm:'<path d="M18 42V18M42 42V14" stroke="#7A5233" stroke-width="3"/><path d="M18 18c-8-2-12 2-14 6M18 18c6-6 12-6 15-3M18 18c-2-7-7-9-11-8M42 14c-8-2-12 2-14 6M42 14c6-6 12-6 15-3M42 14c-2-7-7-9-11-8" stroke="#2E8F5E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M2 42h56" stroke="#2A1F1A" stroke-width="2"/>',
+ lib:'<rect x="6" y="17" width="48" height="25" fill="#F7E3D6" stroke="#2A1F1A" stroke-width="2"/><path d="M4 17l26-11 26 11z" fill="#F0643C" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round"/><path d="M14 23v15M22 23v15M30 23v15M38 23v15M46 23v15" stroke="#2A1F1A" stroke-width="2"/>',
+ lake:'<ellipse cx="30" cy="35" rx="27" ry="7" fill="#9CC9E0" stroke="#2A1F1A" stroke-width="2"/><path d="M20 22h20l-4-9H24z" fill="#F0643C" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round"/><path d="M30 13V8M24 22v9M36 22v9" stroke="#2A1F1A" stroke-width="2"/>',
+ bldg:'<rect x="8" y="10" width="44" height="32" fill="#FFE8DF" stroke="#2A1F1A" stroke-width="2"/><path d="M14 16h6v6h-6zM27 16h6v6h-6zM40 16h6v6h-6zM14 28h6v6h-6zM40 28h6v6h-6z" fill="#fff" stroke="#2A1F1A" stroke-width="1.6"/><path d="M26 42V30h8v12" fill="#F0643C" stroke="#2A1F1A" stroke-width="2"/>',
+ bell:'<rect x="24" y="11" width="12" height="31" fill="#F7E3D6" stroke="#2A1F1A" stroke-width="2"/><path d="M21 11h18l-9-8z" fill="#F0643C" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round"/><path d="M26 23q4-8 8 0v6h-8z" fill="#F3C969" stroke="#2A1F1A" stroke-width="1.6"/><path d="M8 42h44" stroke="#2A1F1A" stroke-width="2"/>'
+};
+const locSvg=(k,w=64)=>`<svg viewBox="0 0 60 44" width="${w}" height="${w*44/60}" aria-hidden="true">${LOC[k]}</svg>`;
+const SETS={campus:{name:'校園景點',places:[{name:'椰林大道',n:43,ic:'palm'},{name:'總圖',n:10,ic:'lib'},{name:'醉月湖',n:33,ic:'lake'},{name:'活大',n:15,ic:'bldg'},{name:'傅鐘',n:35,ic:'bell'}]},dept:{name:'系館副本',places:[{name:'普通教學館',n:12,ic:'bldg'},{name:'博雅教學館',n:20,ic:'bldg'},{name:'社科院',n:8,ic:'lib'},{name:'管院',n:14,ic:'bldg'},{name:'新體',n:26,ic:'bldg'}]}};
+const gic=d=>`<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">${d}</svg>`;
+const GRID='<rect x="4" y="4" width="40" height="40" rx="6" fill="#F7E3D6" stroke="#2A1F1A" stroke-width="2"/><path d="M14 4v40M24 4v40M34 4v40M4 14h40M4 24h40M4 34h40" stroke="#C9A48C" stroke-width="1.4"/>';
+const GAMES=[
+ {name:'五子棋',ic:gic(GRID+'<g stroke="#2A1F1A" stroke-width="1.6"><circle cx="14" cy="14" r="4" fill="#2A1F1A"/><circle cx="24" cy="24" r="4" fill="#2A1F1A"/><circle cx="34" cy="34" r="4" fill="#2A1F1A"/><circle cx="34" cy="14" r="4" fill="#fff"/><circle cx="14" cy="34" r="4" fill="#fff"/></g>')},
+ {name:'圍棋',ic:gic(GRID+'<g stroke="#2A1F1A" stroke-width="1.6"><circle cx="14" cy="24" r="4" fill="#2A1F1A"/><circle cx="24" cy="14" r="4" fill="#fff"/><circle cx="34" cy="24" r="4" fill="#2A1F1A"/><circle cx="24" cy="34" r="4" fill="#fff"/></g>')},
+ {name:'象棋',ic:gic('<circle cx="24" cy="24" r="19" fill="#F7E3D6" stroke="#2A1F1A" stroke-width="2"/><circle cx="24" cy="24" r="14" fill="none" stroke="#E5484D" stroke-width="1.6"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="700" fill="#E5484D" font-family="Noto Sans TC,sans-serif">帥</text>')},
+ {name:'圈圈叉叉',ok:1,ic:gic('<path d="M17 6v36M31 6v36M6 17h36M6 31h36" stroke="#2A1F1A" stroke-width="2.4" stroke-linecap="round"/><circle cx="11.5" cy="11.5" r="4" fill="none" stroke="#F0643C" stroke-width="2.6"/><path d="M21 21l6 6M27 21l-6 6M35 35l5 5M40 35l-5 5" stroke="#2A1F1A" stroke-width="2.6" stroke-linecap="round"/>')},
+ {name:'立體拼板',ic:gic('<path d="M24 5l17 9v20l-17 9-17-9V14z" fill="#FFE8DF" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round"/><path d="M7 14l17 9 17-9M24 23v20" stroke="#2A1F1A" stroke-width="2" fill="none"/><path d="M24 23l17-9v20l-17 9z" fill="#F0643C" opacity=".35"/>')},
+ {name:'拼圖',ic:gic('<path d="M8 14h10a5 5 0 1 1 10 0h10v10a5 5 0 1 0 0 10v8H28a5 5 0 1 0-10 0H8V32a5 5 0 1 0 0-10z" fill="#F3C969" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round"/>')}
+];
+const O_SVG='<svg viewBox="0 0 40 40" width="54" height="54" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#F0643C" stroke-width="5"/></svg>';
+const X_SVG='<svg viewBox="0 0 40 40" width="54" height="54" aria-hidden="true"><path d="M9 9l22 22M31 9L9 31" stroke="#2A1F1A" stroke-width="5" stroke-linecap="round"/></svg>';
+const MON='<svg viewBox="0 0 160 150" width="180" height="169" aria-hidden="true"><path d="M30 112c-22 0-26-34-4-40-6-26 26-40 42-24 10-22 46-18 50 6 26-4 36 30 14 42 6 20-18 30-30 20H30z" fill="#B9A7D9" stroke="#2A1F1A" stroke-width="4" stroke-linejoin="round"/><path d="M54 70l16 7M106 70l-16 7" stroke="#2A1F1A" stroke-width="4" stroke-linecap="round"/><circle cx="64" cy="86" r="5" fill="#2A1F1A"/><circle cx="96" cy="86" r="5" fill="#2A1F1A"/><path d="M68 104q12-8 24 0" stroke="#2A1F1A" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="rotate(-12 128 112)"><rect x="112" y="92" width="34" height="42" rx="3" fill="#fff" stroke="#2A1F1A" stroke-width="3"/><path d="M119 104h20M119 112h20M119 120h12" stroke="#2A1F1A" stroke-width="2"/></g></svg>';
+function sceneSvg(k){const water=k==='lake';return `<svg viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="800" fill="#CFE5F2"/><circle cx="318" cy="96" r="38" fill="#FFE3A3"/><g fill="#fff"><ellipse cx="80" cy="150" rx="46" ry="16"/><ellipse cx="112" cy="138" rx="30" ry="16"/><ellipse cx="260" cy="210" rx="40" ry="13"/></g><rect y="530" width="390" height="270" fill="${water?'#A9D3E8':'#CFE3B8'}"/><path d="M0 530h390" stroke="#2A1F1A" stroke-width="2" opacity=".25"/>${k==='palm'?'<path d="M150 800L185 530h20L240 800z" fill="#E9DCCB"/>':''}<g transform="translate(45 312) scale(5)">${LOC[k]}</g></svg>`}
+function phonesSvg(){return `<svg viewBox="0 0 70 52" width="70" height="52" aria-hidden="true"><rect x="4" y="6" width="22" height="40" rx="5" fill="#fff" stroke="#2A1F1A" stroke-width="2.4"/><rect x="44" y="6" width="22" height="40" rx="5" fill="#fff" stroke="#2A1F1A" stroke-width="2.4"/><path d="M30 26h10" stroke="#F0643C" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 4"/><path d="M34 21l-4 5 4 5M36 21l4 5-4 5" stroke="#F0643C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+const FACES=[['很尷尬','M14 28q6-5 12 0'],['有點尷尬','M14 27q6-2 12 0'],['普通','M14 26h12'],['還蠻自在','M14 25q6 3 12 0'],['很自在','M13 24q7 7 14 0']];
+const face=(i,w=34)=>`<svg viewBox="0 0 40 40" width="${w}" height="${w}" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${['#E9DED7','#F1E3D9','#FBEBDC','#FFE0D2','#FFD0BC'][i]}" stroke="#2A1F1A" stroke-width="2"/><circle cx="14" cy="17" r="2" fill="#2A1F1A"/><circle cx="26" cy="17" r="2" fill="#2A1F1A"/><path d="${FACES[i][1]}" stroke="#2A1F1A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const LIGHT={green:{c:'g',name:'綠燈',mean:'快來戳我',long:'綠燈（歡迎搭訕）'},yellow:{c:'y',name:'黃燈',mean:'歡迎被戳',long:'黃燈（我有點害羞，但一樣歡迎）'},red:{c:'r',name:'紅燈',mean:'先不要打擾',long:'紅燈（請不要打擾我）'}};
+const LIC={green:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',yellow:'<path d="M4 13c2-3 4-3 6 0s4 3 6 0 3-2 4-1"/>',red:'<path d="M6 12h12"/>'};
+const lb=(k,sz=18)=>`<span class="lt ${LIGHT[k].c}" style="width:${sz}px;height:${sz}px" aria-hidden="true">${ic(LIC[k],Math.round(sz*.72),3.4)}</span>`;
+const LAYOUT={
+ psy:{rows:6,cols:7,top:64,label:'講台',people:[['zhe',0,1],['pin',0,4],['kai',1,0],['mia',1,3],['ting',1,6],['bo',2,2],['an',2,5],['zq',3,0],['wei',3,2],['you',3,4],['yu',3,5],['hao',4,1],['qi',4,6]]},
+ prog:{rows:4,cols:6,top:78,label:'講台 · 投影幕',lab:true,people:[['bo',0,1],['an',0,4],['zhe',1,0],['kai',1,5],['you',2,2],['lin',2,3],['ting',3,4]]}};
+function roomHtml(){const L=LAYOUT[S.course||'psy'],step=(296-L.top)/(L.rows-1),at=(r,c)=>[`${((c+.5)/L.cols*100).toFixed(2)}%`,`${(L.top+r*step).toFixed(0)}px`],occ=new Set(L.people.map(([,r,c])=>r+'-'+c));let h=`<div class="podium">${L.label}</div>`;
+ if(L.lab)for(let r=0;r<L.rows;r++)h+=`<i class="desk" style="top:${(L.top+r*step+12).toFixed(0)}px"></i>`;
+ for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)if(!occ.has(r+'-'+c)){const [x,y]=at(r,c);h+=`<i class="seat" style="left:${x};top:${y}"></i>`}
+ h+=L.people.map(([id,r,c])=>{const [x,y]=at(r,c);if(id==='you')return `<button class="p me ${S.myLight==='red'?'hid':''}" style="left:${x};top:${y}" data-act="me" aria-label="你（我的自介）">${av('you',32)}${S.myLight!=='red'?lb(S.myLight,16):''}<b>你</b></button>`;const p=P[id];if(p.light==='red')return '';return `<button class="p ${LIGHT[p.light].c} ${S.pokes[id]==='ok'?'ok':''}" style="left:${x};top:${y}" data-act="person" data-id="${id}" aria-label="${p.name}，${LIGHT[p.light].name}，${LIGHT[p.light].mean}">${av(id,32)}${lb(p.light,16)}</button>`}).join('');
+ return `<section class="room" aria-label="教室地圖">${h}</section>`}
+const TASKS=[
+ {id:'answers',name:'一起對答案',risk:'低',desc:'考前十分鐘，互相對一次答案',place:'卓越研究大樓 1F 走廊'},
+ {id:'seat',name:'下堂課坐一起',risk:'低',desc:'下次上課坐在旁邊',place:'卓越研究大樓 R505'},
+ {id:'contact',name:'交換 LINE 或 IG',risk:'中',desc:'雙方都同意，才會互相看到',place:''},
+ {id:'lunch',name:'約吃飯',risk:'中',desc:'下課一起去吃午餐',place:'活大 1F 餐廳'},
+ {id:'cafe',name:'約 cafe',risk:'較高',desc:'找間咖啡廳坐坐聊聊',place:'公館 · 巷口咖啡'}
+];
+const REPLIES=[
+ [/古典制約|制約|鈴聲|沒聽懂|聽懂/,'就是狗聽到鈴聲會流口水那個例子。鈴聲本來沒意義，跟食物一起出現很多次之後，狗才開始對鈴聲有反應。'],
+ [/投影片|筆記|抄/,'有抄到！第 12 頁是古典制約的流程圖，我等等拍給你。'],
+ [/作業|紙本|COOL|上傳/,'老師上次說交紙本，下週二上課前交喔。'],
+ [/小考|範圍|準備|對答案/,'範圍是 Ch.3 到 Ch.4，會考名詞解釋。好呀，考前可以一起對一下！'],
+ [/podcast|推薦/i,'最近在聽一個講心理學小知識的節目，一集 15 分鐘，通勤剛好聽完。'],
+ [/羽毛球/,'有呀，我週三晚上會去新體打，你也打嗎？'],
+ [/難/,'我覺得名詞好多，常常搞混正增強跟負增強哈哈。'],
+ [/謝|感謝/,'不會啦，我也是下課重看才懂的哈哈。']
+];
+const CLOSE=/下次|掰|先去|再聊|先這樣|上課見|bye/i;
+const GENERIC=['哈哈真的','對啊，我也這樣覺得','可以呀～','有道理欸'];
+const COURSES={
+ psy:{name:'普通心理學',room:'卓越研究大樓 R505',now:'現在課程：普通心理學',clock:'13:25',rollWin:'點名中 · 13:20–13:30',rollAt:'13:21',locked:true,chatSub:'普通心理學 · R505',linDept:'',
+  hwShort:'閱讀 Ch.4〈學習〉、完成課後小測驗',hw:[['閱讀 Ch.4〈學習〉','課本 p.120–148'],['完成課後小測驗','NTU COOL，今天 23:59 前']],
+  extra:['Ch.4 投影片（PDF）','古典制約示範影片（6 分鐘）','上週小考解答'],
+  notice:[['下週二小考：Ch.3–Ch.4','名詞解釋＋選擇題，老師 12:20 發布'],['期末報告分組：12/10 前','老師已開放分組，可以到課程大廳「找組員」'],['上課教室：卓越研究大樓 R505','每週二 13:20–15:10']],
+  talk:[['mia','有人期末報告還缺組員嗎？我們這組還差 2 人','12:58'],['zhe','下課要不要一起玩聯機遊戲的五子棋？','13:02'],['pin','教室冷氣好強，記得帶外套','13:10']],
+  tips:si=>[['可以問你一題嗎？剛剛老師講的「古典制約」例子，我有點沒聽懂','剛剛投影片第 12 頁那張圖，你有抄到嗎？'],['這週作業要交紙本還是上傳 NTU COOL 呀？','下週小考考 Ch.3 到 Ch.4，你都怎麼準備？'],[si.length?`看到你也喜歡${si[0]}，最近有推薦的嗎？`:'你覺得這堂課的節奏會不會有點快？','可以問你一題嗎？剛剛老師說的小考範圍是到哪裡？']],
+  aiCont:['原來是這樣！你都怎麼整理筆記的？','我也覺得這章有點難，你覺得哪裡最難？','下週小考前要不要一起對答案？'],
+  aiEnd:['謝啦！我先去下一堂課，下次上課見～','太感謝了，下次換我請你喝飲料哈哈','我先去吃飯囉，小考加油！'],
+  tQ:'請舉一個生活中「古典制約」的例子',yuQ:'第三章習題 5，答案是 B 還是 C？我算了兩次答案不一樣',yuA:'C，因為題目問的是「習得」的反應',yuThanks:'謝謝你幫我解第 5 題！我那題一直卡在 B 跟 C 之間',
+  taQ:'作業要交紙本還是上傳 NTU COOL？',taA:'交紙本，下週二上課前交到講台。',qHolder:'例如：古典制約跟操作制約差在哪？',qDefault:'古典制約跟操作制約差在哪？',
+  qAns:t=>/制約/.test(t)?'古典制約是兩個刺激一起出現很多次，就會產生反應；操作制約是看行為之後的獎勵或懲罰。我是這樣記的～':'我覺得可以看老師投影片第 12 頁，那頁有整理到！',
+  qZhe:'嗨～可以問你一題嗎？剛剛老師說小考範圍到哪裡呀？',
+  group:{title:'期末報告',size:4,due:'12/10 前'}},
+ prog:{name:'程式設計',room:'普通教學館 電腦教室 201',now:'程式設計（剛下課）',clock:'15:12',rollWin:'',rollAt:'13:22',locked:false,chatSub:'程式設計 · 電腦教室 201',linDept:'資管系 大一（和你同系）',
+  hwShort:'作業 3：迴圈印出九九乘法表（16:30 前）',hw:[['作業 3：用迴圈印出九九乘法表','下一節課 16:30 前上傳 NTU COOL'],['預習 Ch.5 陣列','課本 p.88–102']],
+  extra:['Ch.4 迴圈投影片（PDF）','今天的示範程式碼','作業 3 說明'],
+  notice:[['作業 3：今天 16:30 前上傳','上傳 .py 檔，檔名用學號'],['下週小考：Ch.4 迴圈','可以帶一張 A4 小抄'],['上課教室：普通教學館 電腦教室 201','每週三 13:20–15:10']],
+  talk:[['mia','有人作業 3 寫完了嗎？我卡在換行','15:06'],['zhe','有人要一起去圖書館寫作業嗎？','15:08'],['pin','電腦教室冷氣好冷，記得帶外套','15:09']],
+  tips:si=>[['可以問你一題嗎？剛剛老師示範的迴圈，我跑出來一直出錯','你作業 3 是怎麼讓它換行的？'],['可以看一下你剛剛是怎麼寫 for 迴圈的嗎？','我的程式一直跑不出來，可以請你幫我看一下嗎？'],['你可以花五分鐘教我一下作業 3 嗎？',si.length?`看到你也喜歡${si[0]}，最近有推薦的嗎？`:'你覺得這堂課的節奏會不會有點快？']],
+  aiCont:['原來要兩層迴圈！你都怎麼找錯的？','我再試一次，跑不出來可以再問你嗎？','下次小考前要不要一起練習？'],
+  aiEnd:['謝啦！我先去交作業，下次上課見～','太感謝了，下次換我請你喝飲料哈哈','我先去把作業寫完，下次見！'],
+  tQ:'用一句話說明 for 迴圈和 while 迴圈的差別',yuQ:'作業 3 一定要用兩層迴圈嗎？我用一層寫得出來但很醜',yuA:'不一定，但兩層比較好讀，老師上課說都可以',yuThanks:'謝謝你回答作業 3 的問題！我改成兩層了',
+  taQ:'作業要上傳 .py 檔還是截圖？',taA:'上傳 .py 檔，檔名用學號。',qHolder:'例如：迴圈跟陣列要怎麼一起用？',qDefault:'迴圈跟陣列要怎麼一起用？',
+  qAns:t=>/迴圈|陣列|for|while/i.test(t)?'用 for 迴圈跑陣列的索引就可以，一個一個取出來～我是這樣寫的':'我覺得可以看老師今天的示範程式碼，有寫到！',
+  qZhe:'嗨～可以問你一下嗎？作業 3 是今天 16:30 前交對吧？',group:null}
+};
+const CC=()=>COURSES[S.course||'psy'];
+const GROUPS=[{id:'g1',lead:'mia',members:['mia','pin'],topic:'社群媒體和自尊',hi:'歡迎！我們想做「社群媒體和自尊」，你有想負責哪一部分嗎？'},{id:'g2',lead:'zhe',members:['zhe'],topic:'睡眠和記憶',hi:'太好了！我們想做「睡眠和記憶」，題目還可以一起討論～'}];
+const SEEKERS=[['ting','題目都可以，擅長整理資料'],['an','想做跟壓力有關的題目，可以負責找文獻'],['yu','會做簡報，題目都可以'],['zq','想做跟運動和情緒有關的題目']];
+const PROG_REPLIES=[
+ [/找錯|怎麼找/,'我都先看錯誤訊息的最後一行，通常會寫第幾行出錯～'],
+ [/迴圈|for|換行|印|乘法/i,'可以呀！九九乘法表要用兩層迴圈，外面那層跑 1 到 9，裡面那層也是，裡面跑完再換行。'],
+ [/錯|跑不出來|編譯|bug|看一下/i,'好呀，你把畫面轉過來給我看，通常是縮排或冒號少了哈哈'],
+ [/教|五分鐘/,'可以呀，我剛好寫完了，你哪一段卡住？'],
+ [/謝|感謝/,'不會啦，我上次也卡很久']
+];
+const RP=()=>S.course==='prog'?PROG_REPLIES:REPLIES;
+const INQ=id=>id==='zhe'?CC().qZhe:CC().yuThanks;
+function tipsFor(id){const p=P[id];const si=p.interests.filter(i=>S.me.interests.includes(i));return CC().tips(si)}
+const newFr=()=>({pts:0,pet:null,acc:[],skin:'def',cid:'',tasks:{answers:0,seat:0,contact:0,lunch:0,cafe:0},rec:[],stats:{food:60,water:50,mood:70},feed:[]});
+const S0=()=>({tab:'lobby',stack:[{id:'onboard'}],ob:{step:1,goals:[]},myLight:'yellow',pokes:{ye:'ok',hong:'ok'},q:{},chats:{},fr:{ye:Object.assign(newFr(),{pts:45,pet:'糯糯',cid:'LINE：ye.ntu',tasks:{answers:2,seat:2,contact:1,lunch:1,cafe:0}}),hong:Object.assign(newFr(),{pts:25,pet:'芝麻',tasks:{answers:1,seat:1,contact:0,lunch:0,cafe:0}})},order:['ye','hong'],tipSet:0,adv:{friend:null,set:'campus',chosen:false},fight:null,game:null,gmode:'online',newFriend:false,course:'psy',rollBy:{psy:null,prog:'13:22'},inv:{},petOwned:['def'],grp:{seeking:false,note:'',applied:{},joined:null},me:{color:'#F3E3D3',hair:1,owned:[],nick:'',dept:'資管系 大一',traits:['慢熟','講話溫和'],interests:['Podcast','羽毛球','追劇','散步']},talk:[],coins:30,bountyLeft:30,foodItems:0,roll:null,askPre:{},qa:{tAns:'',tScore:false,hand:false,mine:[],yu:{open:false,ans:'',adopt:false}},log:[],t0:Date.now()});
+let S=S0();
+const timers=new Set();
+let fightInt=null;
+const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);return t};
+const lvl=p=>Math.floor(p/20),prog=p=>(p%20)*5;
+const top=()=>S.stack[S.stack.length-1];
+const ROOTS=['lobby','friends','adv','games'];
+const TABS=[['lobby','課程大廳','tLobby'],['friends','一起任務','tFriends'],['adv','冒險任務','tAdv'],['games','聯機遊戲','tGames']];
+const backBtn=()=>`<button class="icon-btn" data-act="back" aria-label="返回">${I.back}</button>`;
+
+/* ---------- views ---------- */
+const V={};
+const GOALS=[['roll','點名、看課程資訊','公告、作業、出席紀錄'],['ask','上課有問題可以問','課堂問答、匿名發問'],['meet','多認識同堂課的人','慢慢來也可以'],['play','和同學一起玩、養寵物','聯機遊戲、冒險、QQ 蛋']];
+const OBDESC={green:'地圖上看得到你，歡迎同學來戳你',yellow:'地圖上看得到你，有點害羞但歡迎被戳',red:'地圖上不會顯示你，只用點名和問答'};
+const recLight=g=>g.includes('meet')?'green':g.includes('play')?'yellow':'red';
+V.onboard=()=>{const o=S.ob;if(o.step===1)return `<div class="body" style="padding-top:18px"><p class="muted" style="margin:0">NTU WARM · 連結 NTU COOL</p><h1 style="font-size:28px;line-height:1.2;margin:6px 0 6px">歡迎！你主要想用這個 App 做什麼？</h1><p class="muted">可以複選，之後都能改</p><div class="radios">${GOALS.map(([k,t,d])=>`<label class="radio"><input type="checkbox" name="goal" value="${k}" ${o.goals.includes(k)?'checked':''}><span>${t}<small>${d}</small></span></label>`).join('')}</div><button class="btn coral big" data-act="obNext">下一步</button></div>`;
+ const rec=recLight(o.goals);return `<div class="top"><button class="icon-btn" data-act="obBack" aria-label="上一步">${I.back}</button></div><div class="body"><h1 style="font-size:28px;line-height:1.2;margin:0 0 6px">選一個你的燈號</h1><p class="muted">燈號會顯示在教室地圖上，讓同學知道能不能找你聊天。依你的選擇，建議先用<b>${LIGHT[rec].name}</b>。</p><div class="radios">${['green','yellow','red'].map(k=>`<label class="radio"><input type="radio" name="obl" value="${k}" ${k===rec?'checked':''}>${lb(k,20)}<span>${LIGHT[k].long}${k===rec?'<b style="color:var(--coral-d)"> · 建議</b>':''}<small>${OBDESC[k]}</small></span></label>`).join('')}</div><p class="hint" style="margin:-6px 0 14px">之後隨時可以在課程大廳右上角「更換燈號」</p><button class="btn coral big" data-act="obDone">開始使用</button></div>`};
+V.lobby=()=>{const L=LIGHT[S.myLight];return `<header class="hd"><div class="hd-row"><h1>課程大廳</h1><button class="mebtn" data-act="me" aria-label="我的自介">${av('you',40)}</button><button class="lightbtn" data-act="openLight" aria-label="更換燈號，目前是${L.name}">${lb(S.myLight,22)}<span><b>${L.name} · ${L.mean}</b><small>點這裡更換</small></span></button></div><p class="where">${I.pin}<span>${CC().room}</span><span>·</span><button class="coursebtn" data-act="pickCourse">${CC().now}${I.chev}</button></p></header>
+<div class="body">${S.rollBy[S.course]?`<div class="roll rolled">${I.check}<div><b>已點名 ${S.rollBy[S.course]}</b><small>出席紀錄已同步到 NTU COOL</small></div></div>`:`<div class="roll"><div><b>${CC().rollWin}</b><small>老師開啟了定位點名</small></div><button class="btn coral" data-act="roll">定位點名</button></div>`}${CC().group?`<button class="grpcard" data-act="group"><div><b>老師開放分組：${CC().group.title}</b><small>${CC().group.size} 人一組 · ${CC().group.due}${S.grp.joined?' · 你已經有組了':''}</small></div><span>找組員${I.right}</span></button>`:''}<div class="chans"><button data-act="chan" data-k="notice">公告指引${I.chev}</button><button data-act="qa">課堂問答${I.chev}</button><button data-act="chan" data-k="talk">同學交流${CC().locked?`<span class="lk">${I.lockS}</span>`:I.chev}</button></div>
+${HINT?`<p class="maphint">${I.poke}<span>點座位上的同學，可以看他的自介，也可以<b>戳他</b>打招呼</span></p>`:''}${roomHtml()}
+<p class="maplegend"><span>${lb('green',16)}<b>綠燈</b>快來戳我</span><span>${lb('yellow',16)}<b>黃燈</b>歡迎被戳</span><span>紅燈的人不會顯示</span></p>
+${S.myLight==='red'?'<p class="note">你現在是紅燈，地圖上的同學看不到你。</p>':''}
+<div class="today"><button class="hw" data-act="homework"><b>今日作業</b><span>${CC().hwShort}</span></button><button class="extra" data-act="extra">補充<br>資料</button></div></div>`};
+V.profile=({id})=>{const p=P[id],L=LIGHT[p.light],st=S.pokes[id],f=S.fr[id],pc=f?prog(f.pts):0;const sc=p.courses.filter(c=>ME.courses.includes(c)),si=p.interests.filter(i=>S.me.interests.includes(i));
+const btn=st==='ok'?`<button class="btn coral" data-act="openChat" data-id="${id}">${I.chat}開始聊天</button>`:st==='sent'?'<button class="btn wait" disabled>已戳，等回戳…</button>':`<button class="btn coral" data-act="poke" data-id="${id}">${I.poke}戳一下</button>`;
+return `<div class="top">${backBtn()}<span class="badge ${L.c}">${lb(p.light,16)}${L.name} · ${L.mean}</span><div class="petlv" aria-label="寵物等級 ${pc}%">${I.heart}<span class="bar"><i style="width:${pc}%"></i></span><span>${pc}%</span></div></div>
+<div class="body"><div class="photo" style="--pc:${p.color}">${av(id,128)}</div><div class="namerow"><div><h2>${p.name}</h2><small>${id==='lin'&&CC().linDept||p.dept}</small></div>${btn}</div>
+<div class="facts"><div><span class="lbl">性格</span><div class="chips">${p.traits.map(t=>`<span class="chip">${t}</span>`).join('')}</div></div>
+<div><span class="lbl">興趣</span><div class="chips">${p.interests.map(t=>`<span class="chip ${si.includes(t)?'hl':''}">${t}</span>`).join('')}</div>${si.length?`<p class="same">${I.check}你們都喜歡 ${si.join('、')}</p>`:''}</div>
+<div><span class="lbl">你們都有修的課</span><div class="chips">${sc.map(t=>`<span class="chip hl">${t}</span>`).join('')}</div></div></div></div>
+<button class="chatfab ${st==='ok'?'on':''}" data-act="openChat" data-id="${id}" aria-label="和${p.name}聊天">${I.chat}</button>`};
+V.ask=({id})=>{const p=P[id],L=LIGHT[p.light];return `<div class="top">${backBtn()}<span class="badge ${L.c} r">${lb(p.light,16)}${L.name} · ${L.mean}</span></div>
+<div class="body askbody"><div class="askcard"><h3>想問什麼問題呢？</h3><label class="sr" for="askText">想跟${p.name}說的話</label><textarea id="askText" rows="4">${esc(S.askPre[id]||p.name+'嗨，我想問你……')}</textarea>
+<div class="tiphd"><b>${I.spark}AI 提示句型</b><button class="mini" data-act="moreTips" data-id="${id}">${I.refresh}再換一個</button></div><div class="tips" id="tips">${tipsHtml(id)}</div><p class="hint">依你們都修的課、都喜歡的事來建議</p></div>
+<button class="btn coral big" data-act="sendPoke" data-id="${id}">送出</button></div>`};
+const tipsHtml=id=>tipsFor(id)[S.tipSet%3].map((t,i)=>`<button class="tip" data-act="useTip" data-id="${id}" data-i="${i}">${esc(t)}</button>`).join('');
+V.chat=({id})=>{const p=P[id],L=LIGHT[p.light];return `<div class="top chatTop">${backBtn()}${av(id,38)}<div class="who"><b>${p.name}</b><small><i class="dot ${L.c}"></i>${CC().chatSub}</small></div></div>
+<div class="body msgs" id="msgs">${msgsHtml(id)}</div>
+<form class="composer" id="composer" data-id="${id}"><button type="button" class="aibtn" data-act="aiHelp" data-id="${id}" aria-label="AI 幫我接話">${I.spark}AI</button><label class="sr" for="msgIn">訊息</label><input id="msgIn" autocomplete="off" placeholder="輸入訊息…"><button type="submit" class="sendbtn" aria-label="送出訊息">${I.send}</button></form>`};
+function msgsHtml(id){const p=P[id],c=S.chats[id];const sc=p.courses.filter(x=>ME.courses.includes(x)),si=p.interests.filter(x=>S.me.interests.includes(x));
+return `<div class="common">你們都修 <b>${sc.join('、')||'—'}</b>${si.length?`，都喜歡 <b>${si.join('、')}</b>`:''}</div>${c.msgs.map(m=>m.from==='sys'?(m.act?`<button class="sys" data-act="tab" data-t="friends">${esc(m.t)}</button>`:`<p class="sys">${esc(m.t)}</p>`):`<div class="b ${m.from}">${esc(m.t)}</div>`).join('')}${c.typing?'<div class="b them typing" aria-label="對方輸入中"><i></i><i></i><i></i></div>':''}`}
+V.friends=()=>`<header class="hd"><div class="hd-row"><h1>一起任務</h1><span class="coin" aria-label="金幣">${I.coin}${S.coins}</span></div></header><div class="body"><p class="sub">一起做過事的同學：</p>${S.order.map(fid=>{const f=S.fr[fid],p=P[fid];return `<button class="frow" data-act="friend" data-id="${fid}">${av(fid,46)}<span class="fname"><b>${p.name}</b><small>Level <em>${lvl(f.pts)}</em>${f.tasks.contact?' · 已交換聯絡方式':''}</small></span><span class="bar" aria-label="寵物等級 ${prog(f.pts)}%"><i style="width:${prog(f.pts)}%"></i></span>${I.right}</button>`}).join('')||'<p class="empty">還沒有同學</p>'}</div>`;
+function nestHtml(id){const f=S.fr[id],L=lvl(f.pts);const side=(k,n,need)=>`<div class="egg ${L>=need?'':'lock'}">${eggSvg(k,58)}<span>${n}</span><small>${L>=need?'可孵化':`Lv${need} 解鎖`}</small></div>`;
+const mid=f.pet?`<button class="nestpet" data-act="toPet" data-id="${id}">${petSvg(108,f)}<span>${f.pet}</span><small>點我照顧</small></button>`:`<div class="egg cur">${eggSvg('pet',84)}<span>寵物蛋</span><small>Lv1 孵化</small></div>`;
+return `${side('beast','神獸蛋',5)}${mid}${side('elf','精靈蛋',3)}`}
+V.friend=({id})=>{const f=S.fr[id],p=P[id],L=lvl(f.pts),pc=prog(f.pts);const any=Object.values(f.tasks).some(n=>n>0);
+return `<div class="top">${backBtn()}<h2 class="tt">和${p.name}一起</h2><button class="icon-btn" data-act="openChat" data-id="${id}" aria-label="和${p.name}聊天">${I.chat}</button><button class="icon-btn" data-act="eggHelp" aria-label="QQ 蛋說明">${I.help}</button></div>
+<div class="body"><div class="nest">${nestHtml(id)}</div>
+<div class="prog"><div class="pp">${av('you',40)}你</div><div><div class="pl"><span>寵物等級 Lv${L} → Lv${L+1}<small style="display:block;font-size:12px;color:var(--ink3)">一起賺金幣，寵物就會長大</small></span><b>${pc}%</b></div><span class="bar lg"><i style="width:${pc}%"></i></span></div><div class="pp">${av(id,40)}${p.name}</div></div>
+<p class="petpts">你的金幣：<b>${S.coins}</b></p>
+<div class="sech"><h3>一起做的事</h3><button class="icon-btn sm" data-act="taskHelp" aria-label="一起做的事說明">${I.help}</button></div>
+<div class="near">${phonesSvg()}<div><b>${any?'下次見面，再做一個任務吧！':'快來一起做第一件事吧！'}</b><small>兩支手機靠近 5 公分內，就會跳出任務提示</small><button class="sim" data-act="near" data-id="${id}">模擬：和${p.name}手機靠近</button></div></div>
+${TASKS.map((t,i)=>{const open=i<2||f.tasks[TASKS[i-1].id]>0,n=f.tasks[t.id];const iv=(S.inv[id]||{})[t.id];const sub=!open?`完成「${TASKS[i-1].name}」後解鎖`:t.id==='contact'?(n?`已交換 · ${esc(f.cid)}`:t.desc):iv?`已約好 · ${esc(iv)}`:`${t.desc} · 做過 ${n} 次`;const btn=!open?'':t.id==='contact'?(n?`<button class="mini" data-act="records" data-id="${id}" data-t="${t.id}">感受紀錄</button>`:`<button class="mini" data-act="contactReq" data-id="${id}">提出交換</button>`):`<div class="tbtns">${iv?'<span class="tag" style="background:var(--g-l);color:#11704A;text-align:center">已約好</span>':`<button class="mini" data-act="invite" data-id="${id}" data-t="${t.id}">約一下</button>`}<button class="mini" data-act="records" data-id="${id}" data-t="${t.id}">感受紀錄</button></div>`;return `<div class="task ${open?'':'locked'}"><span class="tico">${open?TICON[t.id]:I.lock}</span><div><b>${t.name}</b><small>${sub}</small></div>${btn}</div>`}).join('')}
+<button class="btn line big" data-act="manualLog" data-id="${id}">${I.plus}自行登錄</button></div>`};
+V.pet=({id})=>{const f=S.fr[id],p=P[id],s=f.stats;return `<div class="top">${backBtn()}<h2 class="tt">我們的 QQ 蛋精靈</h2></div>
+<div class="body"><div class="petstage"><div id="petbox">${petSvg(150,f)}</div><div class="pname"><h2>${f.pet}</h2><small>你和${p.name}一起養的</small>${[['飽足','food'],['水分','water'],['心情','mood']].map(([l,k])=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${s[k]}%"></i></span></div>`).join('')}</div></div>
+<div class="care"><button data-act="care" data-k="food" data-id="${id}">餵食</button><button data-act="care" data-k="water" data-id="${id}">飲水</button><button data-act="care" data-k="mood" data-id="${id}">曬太陽</button><button class="go" data-act="petAdv" data-id="${id}">出門打怪</button></div><button class="btn line big" data-act="petShop" data-id="${id}" style="margin-top:8px">幫${f.pet}打扮（配件、皮膚）</button>
+<p class="petpts">你的金幣：<b>${S.coins}</b> · 照顧一次 5 金幣${S.foodItems?` · 謝禮飼料 ×${S.foodItems}`:''}</p>
+<dl class="skills"><div><dt>技能</dt><dd>陪讀光環：一起上課時，金幣 +10%</dd></div><div><dt>魔招</dt><dd>${lvl(f.pts)>=3?'暖暖泡泡：冒險時替同伴擋一次攻擊':'Lv3 解鎖'}</dd></div></dl>
+<div class="feed"><h3>最近的照顧</h3>${f.feed.map(x=>`<p>${esc(x)}</p>`).join('')||'<p>還沒有紀錄</p>'}</div></div>`};
+V.adv=()=>{const fr=S.adv.friend,set=SETS[S.adv.set];return `<header class="hd"><h1>冒險任務</h1></header><div class="body">
+<div class="pick"><button data-act="pickFriend">${fr?av(fr,24)+esc(P[fr].name):'選擇同學'}${I.chev}</button><button data-act="pickSet">${S.adv.chosen?set.name:'選擇副本'}${I.chev}</button></div>
+<div class="places">${set.places.map((pl,i)=>`<button class="place" data-act="place" data-i="${i}"><small>${pl.n} 人</small><span class="pic">${locSvg(pl.ic)}</span><b>${pl.name}</b></button>`).join('')}<button class="place other" data-act="morePlaces">其它${I.right}</button></div></div>`};
+V.ar=({i})=>{const pl=SETS[S.adv.set].places[i],fr=S.adv.friend,F=S.fight;
+let mid='<div class="frame" aria-hidden="true"></div>';
+if(F&&F.stage==='scan')mid='<div class="frame" aria-hidden="true"></div><div class="radar" aria-label="掃描中"><i></i><i></i></div>';
+if(F&&(F.stage==='found'||F.stage==='fight'))mid=`<div class="mon" id="mon"><span class="nm">報告拖延怪</span><span class="hp" aria-label="怪物血量"><i id="hp" style="width:${F.hp}%"></i></span><button class="monbtn" data-act="hit" aria-label="攻擊報告拖延怪">${MON}</button></div>${F.stage==='found'?`<div class="found"><p>發現 <b>報告拖延怪</b>！</p><button class="btn coral big" data-act="fight">和${esc(P[fr].name)}一起挑戰</button></div>`:''}`;
+return `<div class="ar"><div class="scene">${sceneSvg(pl.ic)}</div><div class="arTop">${backBtn()}<span class="pill">${pl.name} · ${pl.n} 人在這裡</span><span class="pill">${av(fr,22)}和${esc(P[fr].name)}一起</span></div>
+<div class="arSide"><button data-act="arEgg">選擇<br>QQ 蛋</button><button data-act="arChat">聊天</button></div>${mid}
+<div class="arBottom">${!F||F.stage==='won'?`<button class="scan" data-act="scan" aria-label="掃描儀">${I.scan}</button><b>掃描儀</b>`:F.stage==='fight'?'<b>點怪物攻擊</b>':''}</div></div>`};
+V.qa=()=>{const Q=S.qa;return `<div class="top">${backBtn()}<h2 class="tt">課堂問答</h2><span class="coin" aria-label="金幣">${I.coin}${S.coins}</span></div>
+<div class="body"><p class="muted" style="margin-top:0">老師、助教都在這裡。發問可以選擇匿名。</p>
+<div class="qcard teach"><div class="qhd"><span class="tag t">老師提問</span><span>記名回答，老師可以加課堂發言分</span></div><p class="q">${CC().tQ}</p>
+${Q.tAns?`<div class="ans">${av('you',28)}<div><small>你（記名）</small><p>${esc(Q.tAns)}</p></div></div><p class="same">${Q.tScore?`${I.check}老師給你 +1 課堂發言分 · 已同步到 NTU COOL`:'已送出，等老師看'}</p>`:`<label class="sr" for="tIn">你的回答</label><textarea class="qin" id="tIn" rows="2" placeholder="寫下你的例子（會顯示你的名字）"></textarea><div class="qrow"><button class="btn coral" data-act="tAns">送出回答</button><button class="mini" data-act="hand" aria-pressed="${Q.hand}">${Q.hand?'已舉手，排第 3 位':'線上舉手'}</button></div>`}</div>
+<button class="btn line big" data-act="askQ">${I.plus}我要發問</button><div style="height:12px"></div>
+${Q.mine.map(myQHtml).join('')}${yuQHtml()}
+<div class="qcard"><div class="qhd">${anonAv()}<span>匿名同學 · 12:40</span></div><p class="q">${CC().taQ}</p><div class="ans">${av('ta',28)}<div><small>助教 <span class="tag t">助教</span></small><p>${CC().taA}</p></div></div></div></div>`};
+function yuQHtml(){const y=S.qa.yu;return `<div class="qcard"><div class="qhd">${av('yu',28)}<span>宥辰 · 13:05</span><span class="tag">懸賞 20 金幣</span></div><p class="q">${CC().yuQ}</p>
+${y.ans?`<div class="ans">${av('you',28)}<div><small>你</small><p>${esc(y.ans)}</p></div></div><p class="same">${y.adopt?`${I.check}宥辰採納了你的答案`:'等宥辰看…'}</p>`:y.open?`<label class="sr" for="yuIn">你的解答</label><textarea class="qin" id="yuIn" rows="2" placeholder="寫下你的解答"></textarea><div class="qrow"><button class="btn coral" data-act="yuSend">送出解答</button></div>`:'<div class="qrow"><button class="mini" data-act="yuOpen">我來回答</button></div>'}</div>`}
+function myQHtml(q,i){const who=q.anon?`${anonAv()}<span>你（匿名）· 剛剛</span>`:`${av('you',28)}<span>你 · 剛剛</span>`;let a='';
+ if(!q.ans)a='<p class="same" style="color:var(--ink3)">等同學回答…</p>';
+ else{const nm=P[q.ans.id].name,st=S.pokes[q.ans.id];a=`<div class="ans">${av(q.ans.id,28)}<div><small>${nm}</small><p>${esc(q.ans.t)}</p></div></div>`;
+  if(!q.adopt)a+=`<div class="qrow"><button class="btn coral" data-act="adopt" data-i="${i}">採納這個答案</button></div>`;
+  else{a+=`<p class="same">${I.check}已採納${q.b?` · 系統發給${nm} ${q.b} 金幣`:''}${q.gift?` · 你送了${q.gift}`:''}</p><div class="qrow">${q.giftDone?'':`<button class="mini" data-act="gift" data-i="${i}">送謝禮</button>`}${st==='ok'?`<button class="mini" data-act="openChat" data-id="${q.ans.id}">${I.chat}去聊天</button>`:st==='sent'?'<span class="mini" style="border-style:dashed">已戳，等回戳</span>':`<button class="mini" data-act="thankPoke" data-i="${i}">${I.poke}戳一下道謝</button>`}</div>${q.anon&&!st?'<p class="hint">戳了之後，對方會知道是你問的</p>':''}`}}
+ return `<div class="qcard"><div class="qhd">${who}${q.b?`<span class="tag">懸賞 ${q.b} 金幣</span>`:''}</div><p class="q">${esc(q.t)}</p>${a}</div>`}
+const AVC=[['#F3E3D3','奶茶',0],['#EBD9C6','可可',0],['#E3E1DC','霧灰',0],['#A9CBEB','天空藍',20],['#C7B6E8','薰衣草',20],['#F6B38F','蜜桃',20],['#EFA7B5','玫瑰',20],['#9FB4C7','灰藍',20]];
+const PRE={traits:['慢熟','講話溫和','好相處','有點害羞','開朗','認真','冷靜','愛分享'],interests:['Podcast','羽毛球','追劇','散步','電影','桌遊','跑步','攝影','烘焙','電玩','手沖咖啡']};
+function mePreview(){const sw=screen.querySelector('[data-act=pickColor][aria-pressed=true]'),hr=screen.querySelector('[data-act=pickHair][aria-pressed=true]'),pv=$('#mePrev');if(pv)pv.innerHTML=avT(sw?sw.dataset.c:S.me.color,hr?+hr.dataset.h:S.me.hair,72)}
+const meChips=g=>{const sel=S.me[g],all=[...PRE[g],...sel.filter(v=>!PRE[g].includes(v))];return all.map(v=>`<button class="chip ${sel.includes(v)?'hl':''}" data-act="meChip" data-g="${g}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}</button>`).join('')};
+V.me=()=>{const m=S.me;return `<div class="top">${backBtn()}<h2 class="tt">我的自介</h2></div>
+<div class="body"><p class="muted" style="margin-top:0">同學點你的頭像時會看到這些，系統也會用來標出你們的共同點。</p>
+<div class="mehead"><span id="mePrev">${av('you',72)}</span><div style="flex:1"><label class="lbl" for="meNick">暱稱</label><input class="field one" id="meNick" value="${esc(m.nick)}" placeholder="想讓同學怎麼叫你" style="margin:0"></div></div>
+<div class="mefield"><span class="lbl">頭像顏色（免費 3 色，其他用金幣解鎖）· 你有 <b class="coinN">${S.coins}</b> 金幣</span><div class="swatches">${AVC.map(([c,n,price])=>{const own=!price||S.me.owned.includes(c);return `<button class="sw ${own?'':'locked'}" style="background:${c}" data-act="pickColor" data-c="${c}" data-n="${n}" data-price="${own?'':price+' 金幣'}" aria-pressed="${S.me.color===c}" aria-label="${n}${own?'':'，'+price+' 金幣解鎖'}"></button>`}).join('')}</div></div>
+<div class="mefield"><span class="lbl">髮型</span><div class="hairs">${[0,1,2,3].map(h=>`<button data-act="pickHair" data-h="${h}" aria-pressed="${S.me.hair===h}" aria-label="髮型 ${h+1}">${avT('#F3E3D3',h,40)}</button>`).join('')}</div></div>
+<div class="mefield"><span class="lbl">系級（從 NTU COOL 帶入，不能修改）</span><div class="chips"><span class="chip ro">${esc(m.dept)}</span></div></div>
+<div class="mefield"><span class="lbl">性格（點選加入，再點一次取消）</span><div class="chips" id="chips-traits">${meChips('traits')}</div><div class="qrow"><label class="sr" for="add-traits">新增性格</label><input class="field one" id="add-traits" placeholder="自己新增"><button class="mini" data-act="meAdd" data-g="traits">新增</button></div></div>
+<div class="mefield"><span class="lbl">興趣（點選加入，再點一次取消）</span><div class="chips" id="chips-interests">${meChips('interests')}</div><div class="qrow"><label class="sr" for="add-interests">新增興趣</label><input class="field one" id="add-interests" placeholder="自己新增"><button class="mini" data-act="meAdd" data-g="interests">新增</button></div></div>
+<div class="mefield"><span class="lbl">修的課（從 NTU COOL 帶入，不能修改）</span><div class="chips">${ME.courses.map(c=>`<span class="chip ro">${c}</span>`).join('')}</div></div>
+<button class="btn coral big" data-act="meSave">儲存</button></div>`};
+V.group=()=>{const G=CC().group,g=S.grp;const size=gr=>gr.members.length+(g.joined===gr.id?1:0);
+return `<div class="top">${backBtn()}<h2 class="tt">找組員</h2></div><div class="body">
+<div class="ginfo"><b>${G.title} · ${G.size} 人一組</b><small>${G.due}組好 · 老師開放了分組，名單會同步到 NTU COOL</small></div>
+${g.joined?(()=>{const gr=GROUPS.find(x=>x.id===g.joined);return `<div class="joined"><b>你在${P[gr.lead].name}那組（${size(gr)}/${G.size}）</b><div class="members">${gr.members.map(m=>av(m,30)).join('')}${av('you',30)}<small>題目：${gr.topic}</small></div><div class="qrow"><button class="btn coral" data-act="groupChat" data-g="${gr.id}">${I.chat}和組員聊聊</button></div></div>`})():''}
+<div class="qcard"><label class="switch"><span>讓別人看到我在找組員<small style="display:block;color:var(--ink2);font-size:13px">打開後，你會出現在「也在找組員的同學」裡</small></span><input type="checkbox" id="seekOn" ${g.seeking?'checked':''}></label><label class="sr" for="seekNote">想做的方向</label><input class="field one" id="seekNote" value="${esc(g.note)}" placeholder="想做的方向，或可以負責的部分" style="margin:6px 0 8px"><button class="mini" data-act="seekSave">更新</button></div>
+<div class="sech"><h3>缺人的組</h3></div>
+${GROUPS.map(gr=>{const n=size(gr),st=g.joined===gr.id?'<span class="tag" style="background:var(--g-l);color:#11704A">已加入</span>':g.joined?'':g.applied[gr.id]?'<span class="mini" style="border-style:dashed">已申請，等回覆</span>':`<button class="btn coral" data-act="applyGroup" data-g="${gr.id}">申請加入</button>`;return `<div class="qcard"><div class="qhd"><b style="color:var(--ink);font-size:15px">${P[gr.lead].name}那組</b><span class="tag">${n}/${G.size} 人</span></div><p class="q">想做：${gr.topic}</p><div class="members">${gr.members.map(m=>av(m,30)).join('')}${g.joined===gr.id?av('you',30):''}<small>還缺 ${G.size-n} 人</small></div><div class="qrow">${st}</div></div>`}).join('')}
+<div class="sech"><h3>也在找組員的同學</h3></div>
+${SEEKERS.filter(([id])=>P[id].light!=='red').map(([id,note])=>{const st=S.pokes[id];return `<div class="seek">${av(id,40)}<div><b>${P[id].name}${lb(P[id].light,16)}</b><small>${note}</small></div>${st==='ok'?`<button class="mini" data-act="openChat" data-id="${id}">聊天</button>`:st==='sent'?'<span class="mini" style="border-style:dashed">已邀請</span>':`<button class="mini" data-act="inviteSeek" data-id="${id}">${I.poke}邀請</button>`}</div>`}).join('')}
+${g.seeking?`<div class="seek">${av('you',40)}<div><b>你${lb(S.myLight==='red'?'yellow':S.myLight,16)}</b><small>${esc(g.note||'還沒寫方向')}</small></div><span></span></div>`:''}
+</div>`};
+V.games=()=>`<header class="hd"><h1>聯機遊戲</h1></header><div class="body">
+<div class="pick"><button data-act="gameCat">遊戲分類${I.chev}</button><span class="cat">益智遊戲</span></div>
+<div class="seg" role="group" aria-label="遊玩方式"><button data-act="gmode" data-m="online" class="${S.gmode==='online'?'on':''}" aria-pressed="${S.gmode==='online'}">線上一起玩</button><button data-act="gmode" data-m="offline" class="${S.gmode==='offline'?'on':''}" aria-pressed="${S.gmode==='offline'}">實體一起玩 · 獎勵 ×2</button></div>
+<div class="games">${GAMES.map((g,i)=>`<button class="game" data-act="game" data-i="${i}"><span class="gpic">${g.ic}</span><b>${g.name}</b></button>`).join('')}</div></div>`;
+V.ttt=({id})=>{const g=S.game,p=P[id];const tx=g.over?(g.over==='me'?'你贏了！':g.over==='bot'?`${p.name}贏了！`:'平手！'):g.turn==='me'?'輪到你了':`${p.name}思考中…`;
+return `<div class="top">${backBtn()}<h2 class="tt">圈圈叉叉</h2><span class="pill" style="background:var(--surf)">你與${p.name}</span></div>
+<div class="body"><div class="vs"><div class="pp ${g.turn==='me'&&!g.over?'act':''}">${av('you',52)}<b>You</b>${O_SVG.replace('width="54" height="54"','width="22" height="22"')}</div><svg width="56" height="24" viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h10l4-9 6 18 6-18 6 18 4-9h16" fill="none" stroke="#F0643C" stroke-width="2.4" stroke-linejoin="round"/></svg><div class="pp ${g.turn==='bot'&&!g.over?'act':''}">${av(id,52)}<b>${p.name}</b>${X_SVG.replace('width="54" height="54"','width="22" height="22"')}</div></div>
+<p class="turn" role="status">${tx}</p><div class="board">${g.b.map((v,i)=>`<button class="cell" data-act="cell" data-i="${i}" ${v||g.over||g.turn!=='me'?'disabled':''} aria-label="第 ${i+1} 格${v?(v==='o'?'，圈':'，叉'):''}">${v==='o'?O_SVG:v==='x'?X_SVG:''}</button>`).join('')}</div>
+${g.over?`<p class="reward">${esc(g.reward)}</p><div class="row2"><button class="btn coral" data-act="again" data-id="${id}">再玩一次</button><button class="btn line" data-act="tab" data-t="games">回到遊戲列表</button></div>`:''}
+<p class="mode">${S.gmode==='offline'?'實體一起玩：金幣 ×2':'線上一起玩'}</p></div>`};
+
+/* ---------- render ---------- */
+function renderTabs(){tabsEl.innerHTML=TABS.map(([k,l,ik])=>`<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}" ${S.tab===k?'aria-current="page"':''}>${I[ik]}<span>${l}</span>${k==='friends'&&S.newFriend?'<i class="dotb"></i>':''}</button>`).join('')}
+function render(){const cur=top();if(cur.id!=='ar'||!S.fight||S.fight.stage!=='fight')stopFight();
+ const key=cur.id+JSON.stringify(cur.p||{}),ob=screen.querySelector('.body'),keep=screen.dataset.key===key&&ob?ob.scrollTop:0;
+ screen.innerHTML=(V[cur.id]||V.lobby)(cur.p||{});screen.dataset.key=key;const nb=screen.querySelector('.body');if(nb&&keep)nb.scrollTop=keep;phone.classList.toggle('no-tabs',!ROOTS.includes(cur.id));renderTabs();$('#sclock').textContent=CC().clock;
+ if(cur.id==='chat'){const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;startChat(cur.p.id)}}
+function go(id,p={}){S.stack.push({id,p});render();screen.scrollTop=0}
+function back(){if(S.stack.length>1)S.stack.pop();render()}
+function setTab(t){S.tab=t;S.stack=[{id:t}];if(t==='friends')S.newFriend=false;closeOv();render()}
+function sheet(h){ov.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">${h}</div>`;ov.classList.add('on')}
+function modal(h,cls=''){ov.innerHTML=`<div class="scrim" data-act="close"></div><div class="modal ${cls}" role="dialog" aria-modal="true">${h}</div>`;ov.classList.add('on')}
+function closeOv(){ov.classList.remove('on');ov.innerHTML=''}
+let tt;function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2400)}
+function hideBanner(){banner.classList.remove('on');banner.innerHTML=''}
+const xBtn=`<button class="x" data-act="close" aria-label="關閉">${I.x}</button>`;
+function refreshMsgs(id){const cur=top();if(cur.id!=='chat'||cur.p.id!==id)return;const m=$('#msgs');if(!m)return;m.innerHTML=msgsHtml(id);m.scrollTop=m.scrollHeight}
+function addFriend(id){if(S.fr[id])return;S.fr[id]=newFr();S.order.unshift(id);S.newFriend=true}
+function addPts(id,n){const f=S.fr[id],before=lvl(f.pts);f.pts+=n;S.coins+=n;const after=lvl(f.pts);let hatch=false;if(after>=1&&!f.pet){f.pet=id==='lin'?'小花':'QQ';f.feed.unshift(`${P[id].name} 剛剛摸了摸${f.pet}`);hatch=true}return {up:after>before,lv:after,hatch}}
+function stopFight(){if(fightInt){clearInterval(fightInt);fightInt=null}}
+
+/* ---------- chat ---------- */
+const SOCIAL=[[/打球|運動|羽球|籃球|桌球|排球|網球|跑步|健身|游泳/,'好欸，我也很久沒動了！你平常打什麼球？'],[/坐一起|一起坐|對答案|約|吃飯|咖啡|下週/,'好呀！那就這樣說定了～'],[/寵物|芝麻|小花|糯糯/,'哈哈牠真的很可愛'],[/^(嗨|哈囉|hi)/i,'嗨嗨～怎麼了？']];
+function replyFor(id,text,c){for(const [re,t] of SOCIAL)if(re.test(text))return {t};if(CLOSE.test(text))return {t:id!=='lin'?'掰掰，下次見！':'好呀，下次上課見！',close:true};if(id!=='lin')return {t:['收到，謝謝你！','原來如此～','好喔，我再去看一下投影片'][c.n++%3]};for(const [re,t] of RP())if(re.test(text))return {t};return {t:GENERIC[c.n++%GENERIC.length]}}
+function botReply(id,text,force){const c=S.chats[id];c.typing=true;refreshMsgs(id);later(()=>{c.typing=false;const r=force?{t:force}:replyFor(id,text,c);c.msgs.push({from:'them',t:r.t});if(r.close&&!c.closed){c.closed=true;c.msgs.push({from:'sys',t:`${P[id].name}在你的同學清單裡，去「一起任務」看看`,act:1})}refreshMsgs(id)},1200)}
+function startChat(id){const c=S.chats[id];if(!c||c.started)return;c.started=true;const q=S.q[id]||'';const m=RP().find(([re])=>re.test(q));botReply(id,q,/謝謝你回答/.test(q)?'不會啦！你那題我剛好也有想過，下次有問題可以再問我～':/想問你……$/.test(q)?'嗨嗨！可以呀，你想問什麼？':m?(m[1].startsWith('可以呀')?`嗨嗨！${m[1]}`:`嗨嗨！可以呀～${m[1]}`):'嗨嗨！可以呀，我盡量回答你')}
+function accept(id){if(S.pokes[id]!=='sent')return;S.pokes[id]='ok';S.chats[id]={msgs:[{from:'sys',t:`${P[id].name}回戳了！${P[id].name}也加入了你的同學清單`},{from:'me',t:S.q[id]}],n:0,started:false};addFriend(id);renderTabs();
+ banner.innerHTML=`${av(id,38)}<div><b>${P[id].name}回戳你了！</b><small>可以開始聊天了</small></div><button class="btn coral" data-act="bannerChat" data-id="${id}">開始聊天</button><button class="bx" data-act="hideBanner" aria-label="關閉通知">${I.x}</button>`;banner.classList.add('on');
+ const cur=top();if(cur.id==='profile'&&cur.p.id===id)render()}
+
+/* ---------- friend tasks ---------- */
+function nextTask(f){let pick=TASKS[0];for(let i=0;i<TASKS.length;i++){const t=TASKS[i],open=i<2||f.tasks[TASKS[i-1].id]>0;if(!open)break;if(t.id==='contact')continue;pick=t;if(f.tasks[t.id]===0)break}return pick}
+function nearModal(id){const f=S.fr[id];if(!f){toast(`${P[id].name}還不在同學清單裡`);return}const t=nextTask(f);
+ modal(`<h3 style="justify-content:center">任務提示</h3><div class="phones"><div class="ph"><span>${av('you',48)}</span>你</div><div class="ph"><span>${av(id,48)}</span>${P[id].name}</div></div><p class="loc">${I.pin}${t.place}</p><button class="btn coral big" data-act="doTask" data-id="${id}" data-t="${t.id}">開始「${t.name}」</button><button class="btn ghost" data-act="close">取消</button>`)}
+function doneModal(id,tid,n,how){const f=S.fr[id],t=TASKS.find(x=>x.id===tid);f.tasks[tid]++;const r=addPts(id,n);
+ modal(`<div class="center"><div class="done">${I.bigcheck}</div><h3>完成「${t.name}」！</h3><p style="margin:6px 0">${how}</p><p style="margin:0 0 14px;color:var(--ink2)">${r.hatch?`<br><b style="color:var(--coral-d)">寵物升到 Lv${r.lv}，寵物蛋要孵化了！</b>`:r.up?`<br><b style="color:var(--coral-d)">寵物升到 Lv${r.lv}！</b>`:''}</p></div><button class="btn coral big" data-act="feel" data-id="${id}" data-t="${tid}" data-h="${r.hatch?1:0}">留下社交感受紀錄</button><button class="btn ghost" data-act="after" data-id="${id}" data-h="${r.hatch?1:0}">先不用</button>`)}
+function feelSheet(id,tid,h){const t=TASKS.find(x=>x.id===tid);sheet(`<h3>社交感受紀錄</h3><p class="muted">這次和${P[id].name}「${t.name}」，感覺怎麼樣？只有你看得到。</p><div class="feelrow" role="group" aria-label="感受">${FACES.map((x,i)=>`<button class="feel" data-act="pickFeel" data-v="${i}" aria-pressed="false">${face(i)}${x[0]}</button>`).join('')}</div><label class="sr" for="feelNote">想記下什麼</label><textarea class="field" id="feelNote" placeholder="想記下什麼？例如：他也覺得小考很難"></textarea><button class="btn coral big" data-act="saveFeel" data-id="${id}" data-t="${tid}" data-h="${h}">儲存</button><button class="btn ghost" data-act="after" data-id="${id}" data-h="${h}">略過</button>`)}
+function hatchModal(id){const f=S.fr[id];modal(`<div class="center"><div class="hatch">${eggSvg('pet',90)}<div class="born">${petSvg(150,f)}</div></div><h3>寵物蛋孵化了！</h3><p style="margin:6px 0 16px">你和${P[id].name}一起養的 QQ 蛋精靈「${f.pet}」誕生了</p></div><button class="btn coral big" data-act="toPet" data-id="${id}">去看${f.pet}</button><button class="btn ghost" data-act="closeRender">晚點再看</button>`)}
+function rewardThen(id,r){if(r.hatch)later(()=>hatchModal(id),700)}
+
+/* ---------- actions ---------- */
+const CHAN={
+ notice:()=>`<h3>公告指引</h3><p class="muted">同步自 NTU COOL</p><ul class="list">${CC().notice.map(([a,b])=>`<li>${a}<small>${b}</small></li>`).join('')}</ul>`,
+ talk:()=>`<h3>同學交流</h3><p class="muted">只有同學，老師和助教不在這裡</p>${CC().locked?`<div class="lockbar">${I.lockS}<span>上課中，老師設定同學交流 15:10 才開放。戳和私訊不受影響。</span></div>`:'<p class="same" style="margin:0 0 6px">下課了，同學交流開放中</p>'}${CC().talk.concat(S.talk.map(t=>['you',t,'剛剛'])).map(([id,t,tm])=>`<div class="msg1">${av(id,34)}<div><small>${id==='you'?'你':P[id].name} · ${tm}</small><p>${esc(t)}</p></div></div>`).join('')}${CC().locked?'<button class="btn line big" disabled style="opacity:.55">15:10 後才能發言</button>':`<div class="qrow"><label class="sr" for="talkIn">訊息</label><input class="field one" id="talkIn" placeholder="說點什麼…" style="flex:1;margin:0"><button class="btn coral" data-act="talkSend">送出</button></div>`}`
+};
+const A={
+ tab:d=>setTab(d.t),back:()=>back(),close:()=>closeOv(),closeRender:()=>{closeOv();render()},hideBanner:()=>hideBanner(),soon:()=>toast('這個功能還在開發中'),
+ openLight:()=>sheet(`<h3>更換燈號</h3><p class="muted">你現在的狀態為：（可選）</p><div class="radios">${['green','yellow','red'].map(k=>`<label class="radio"><input type="radio" name="lt" value="${k}" ${S.myLight===k?'checked':''}>${lb(k,20)}<span>${LIGHT[k].long}${k==='red'?'<small>地圖上不會顯示你</small>':''}</span></label>`).join('')}</div><button class="btn coral big" data-act="applyLight">確定</button>`),
+ applyLight:()=>{const v=ov.querySelector('input[name=lt]:checked');if(!v)return;S.myLight=v.value;closeOv();render();toast(`已換成${LIGHT[v.value].name}`)},
+ chan:d=>sheet(typeof CHAN[d.k]==='function'?CHAN[d.k]():CHAN[d.k]),
+ talkSend:()=>{const v=(($('#talkIn')||{}).value||'').trim();if(!v)return;S.talk.push(v);sheet(CHAN.talk())},
+ homework:()=>sheet(`<h3>今日作業</h3><ul class="list">${CC().hw.map(([a,b])=>`<li>${a}<small>${b}</small></li>`).join('')}</ul>`),
+ extra:()=>sheet(`<h3>補充資料</h3><ul class="list">${CC().extra.map(x=>`<li><button class="btn ghost" style="padding:0;min-height:32px;color:var(--ink)" data-act="file">${x}</button></li>`).join('')}</ul>`),
+ file:()=>toast('原型裡不能開檔案'),
+ person:d=>go('profile',{id:d.id}),
+ poke:d=>{S.tipSet=0;go('ask',{id:d.id})},
+ moreTips:d=>{S.tipSet++;const t=$('#tips');if(t)t.innerHTML=tipsHtml(d.id)},
+ useTip:d=>{const t=tipsFor(d.id)[S.tipSet%3][+d.i];const ta=$('#askText');if(ta){ta.value=`${P[d.id].name}嗨，${t}`;ta.focus()}},
+ sendPoke:d=>{const id=d.id,ta=$('#askText');S.q[id]=(ta&&ta.value.trim())||`${P[id].name}嗨，可以問你一題嗎？`;delete S.askPre[id];S.pokes[id]='sent';back();
+  modal(`<div class="center"><div class="poked"><svg class="hand" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.8-2.4L4.6 15.8a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/></svg></div><h3>已經戳了${P[id].name}！</h3><p style="margin:6px 0 16px;color:var(--ink2)">${P[id].name}回戳之後，才會開始聊天。</p></div><button class="btn coral big" data-act="close">好</button><button class="btn ghost" data-act="tab" data-t="lobby">回到課程大廳</button>`);
+  later(()=>accept(id),4500)},
+ openChat:d=>{if(S.pokes[d.id]==='ok'){if(!S.chats[d.id])S.chats[d.id]={msgs:[{from:'sys',t:`你和${P[d.id].name}之前一起做過任務`}],n:0,started:true};closeOv();hideBanner();go('chat',{id:d.id})}else toast(S.pokes[d.id]==='sent'?`還在等${P[d.id].name}回戳`:`戳一下，等${P[d.id].name}回戳之後才能聊天`)},
+ bannerChat:d=>{hideBanner();closeOv();const cur=top();if(cur.id==='chat'&&cur.p.id===d.id)return;go('chat',{id:d.id})},
+ aiHelp:()=>sheet(`<h3>${I.spark}AI 幫你接話</h3><p class="muted">點一句，會放進輸入框，可以再改</p><p class="grp">接下去聊</p><div class="tips">${CC().aiCont.map((t,i)=>`<button class="tip" data-act="aiUse" data-g="c" data-i="${i}">${t}</button>`).join('')}</div><p class="grp">想結束話題</p><div class="tips">${CC().aiEnd.map((t,i)=>`<button class="tip" data-act="aiUse" data-g="e" data-i="${i}">${t}</button>`).join('')}</div>`),
+ aiUse:d=>{const t=(d.g==='c'?CC().aiCont:CC().aiEnd)[+d.i];closeOv();const i=$('#msgIn');if(i){i.value=t;i.focus()}},
+ seeQ:()=>{const q=$('#qbox');if(q)q.hidden=false},
+ pokeBack:d=>{const id=d.id,q=INQ(id);S.pokes[id]='ok';S.q[id]=q;S.chats[id]={msgs:[{from:'sys',t:`你回戳了${P[id].name}，${P[id].name}也加入了你的同學清單`},{from:'them',t:q}],n:0,started:true};addFriend(id);closeOv();renderTabs();go('chat',{id})},
+ friend:d=>go('friend',{id:d.id}),
+ eggHelp:()=>modal(`${xBtn}<h3>一起養可愛的 QQ 蛋精靈吧！</h3><div class="eggl">${[['pet','寵物蛋',1,'最常見的小夥伴，陪你們一起上課'],['elf','精靈蛋',3,'會用魔招，冒險時一起打怪'],['beast','神獸蛋',5,'傳說中的校園神獸']].map(([k,n,l,d])=>`<div class="erow">${eggSvg(k,40)}<div><b>${n}</b><small>Level ${l}</small><p>${d}</p></div></div>`).join('')}</div><p class="muted">一起做任務、玩聯機遊戲、冒險打怪，都能一起賺金幣，寵物也會跟著長大。</p>`),
+ taskHelp:()=>modal(`${xBtn}<h3>一起做的事怎麼玩？</h3><ol class="steps"><li>打開 App 後，系統會自動偵測兩支手機是否在 5 公分內，是的話會跳出任務提示。</li><li>實體一起做任務，金幣雙倍；一起賺的金幣越多，寵物等級越高，可以解鎖高等級的 QQ 蛋。</li><li>任務一個一個解鎖，做過一個，才會出現下一個。</li></ol>`),
+ near:d=>nearModal(d.id),
+ doTask:d=>doneModal(d.id,d.t,20,'你們在實體見面，金幣雙倍 <b>+20</b>'),
+ feel:d=>feelSheet(d.id,d.t,d.h),
+ pickFeel:(d,b)=>{ov.querySelectorAll('.feel').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))},
+ saveFeel:d=>{const f=S.fr[d.id],sel=ov.querySelector('.feel[aria-pressed=true]'),note=($('#feelNote')||{}).value||'';if(!sel){toast('先選一個最接近的感覺');return}f.rec.unshift({t:d.t,v:+sel.dataset.v,note:note.trim(),when:'今天 13:40'});toast('已存好，只有你看得到');A.after(d)},
+ after:d=>{closeOv();render();if(d.h==='1')later(()=>hatchModal(d.id),250)},
+ records:d=>{const f=S.fr[d.id],t=TASKS.find(x=>x.id===d.t),rs=f.rec.filter(r=>r.t===d.t);sheet(`<h3>社交感受紀錄</h3><p class="muted">「${t.name}」· 只有你看得到</p>${rs.length?rs.map(r=>`<div class="rec">${face(r.v,30)}<div><p><b>${FACES[r.v][0]}</b>${r.note?`：${esc(r.note)}`:''}</p><small>${r.when}</small></div></div>`).join(''):'<p class="empty" style="padding:8px 0 16px">還沒有紀錄。做完這個任務後，可以記下當時的感覺。</p>'}<button class="btn line big" data-act="feel" data-id="${d.id}" data-t="${d.t}" data-h="0" style="margin-top:12px">${I.plus}新增一筆</button>`)},
+ manualLog:d=>{const f=S.fr[d.id];sheet(`<h3>自行登錄</h3><p class="muted">沒有偵測到手機靠近？做完任務也可以自己登錄。</p><div class="radios">${TASKS.map((t,i)=>{const open=(i<2||f.tasks[TASKS[i-1].id]>0)&&t.id!=='contact';return open?`<label class="radio"><input type="radio" name="mt" value="${t.id}" ${i===0?'checked':''}><span>${t.name}</span></label>`:''}).join('')}</div><label class="lbl" for="mtWhere">在哪裡？</label><input class="field one" id="mtWhere" placeholder="例如：活大 1F"><button class="btn coral big" data-act="saveManual" data-id="${d.id}">登錄</button>`)},
+ saveManual:d=>{const v=ov.querySelector('input[name=mt]:checked');if(!v)return;doneModal(d.id,v.value,10,'自行登錄的任務，金幣 <b>+10</b>')},
+ toPet:d=>{closeOv();go('pet',{id:d.id})},
+ care:d=>{const f=S.fr[d.id],item=d.k==='food'&&S.foodItems>0;if(!item&&S.coins<5){toast('金幣不夠了：一起做任務、回答懸賞問題都能賺金幣');return}if(item)S.foodItems--;else S.coins-=5;f.stats[d.k]=Math.min(100,f.stats[d.k]+20);f.feed.unshift({food:`你 剛剛餵了${f.pet}`,water:`你 剛剛幫${f.pet}倒了水`,mood:`你 剛剛帶${f.pet}去曬太陽`}[d.k]);render();const pb=$('#petbox svg');if(pb)pb.classList.add('bounce');toast(`${f.pet}好開心！${P[d.id].name}也會看到`)},
+ petShop:d=>{const f=S.fr[d.id];const row=(g,k,n,price)=>{const own=S.petOwned.includes(k),on=g==='acc'?f.acc.includes(k):f.skin===k;const btn=!own?`<button class="mini" data-act="petBuy" data-id="${d.id}" data-g="${g}" data-k="${k}">${I.coin}${price} 買</button>`:g==='acc'?`<button class="mini" data-act="petWear" data-id="${d.id}" data-k="${k}" aria-pressed="${on}">${on?'脫下':'穿上'}</button>`:on?'<span class="tag" style="background:var(--g-l);color:#11704A">使用中</span>':`<button class="mini" data-act="petSkin" data-id="${d.id}" data-k="${k}">換上</button>`;return `<div class="shoprow"><span>${n}<small>${own?'已擁有':price+' 金幣'}</small></span>${btn}</div>`};
+  sheet(`<h3>幫${f.pet}打扮</h3><p class="muted">你有 ${S.coins} 金幣 · 你和${P[d.id].name}都看得到${f.pet}的樣子</p><div class="shopprev">${petSvg(120,f)}</div><p class="grp">配件</p>${PITEMS.acc.map(([k,n,pr])=>row('acc',k,n,pr)).join('')}<p class="grp">皮膚</p>${PITEMS.skin.map(([k,n,pr])=>row('skin',k,n,pr)).join('')}`)},
+ petBuy:d=>{const it=PITEMS[d.g].find(x=>x[0]===d.k);if(S.coins<it[2]){toast('金幣不夠：一起做任務、回答懸賞問題都能賺金幣');return}S.coins-=it[2];S.petOwned.push(d.k);const f=S.fr[d.id];if(d.g==='acc'){if(!f.acc.includes(d.k))f.acc.push(d.k)}else f.skin=d.k;render();A.petShop(d);toast(`買了${it[1]}，已經換上`)},
+ petWear:d=>{const f=S.fr[d.id];f.acc=f.acc.includes(d.k)?f.acc.filter(x=>x!==d.k):f.acc.concat(d.k);render();A.petShop(d)},
+ petSkin:d=>{S.fr[d.id].skin=d.k;render();A.petShop(d)},
+ petAdv:d=>{S.adv.friend=d.id;setTab('adv')},
+ obNext:()=>{const g=[...screen.querySelectorAll('input[name=goal]:checked')].map(x=>x.value);if(!g.length){toast('至少選一個');return}S.ob.goals=g;S.ob.step=2;render()},
+ obBack:()=>{S.ob.step=1;render()},
+ obDone:()=>{const v=screen.querySelector('input[name=obl]:checked');S.myLight=v?v.value:'yellow';setTab('lobby');toast(`已設定為${LIGHT[S.myLight].name}，隨時可以更換`)},
+ me:()=>go('me'),
+ pickCourse:()=>sheet(`<h3>切換課程</h3><p class="muted">今天的課，從 NTU COOL 帶入</p><div class="radios">${Object.entries(COURSES).map(([k,c])=>`<button class="radio" style="width:100%;background:${S.course===k?'var(--coral-l)':'#fff'}" data-act="setCourse" data-k="${k}"><span><b>${c.name}</b><small>${c.room} · ${k==='psy'?'上課中':'剛下課'}</small></span></button>`).join('')}</div>`),
+ setCourse:d=>{S.course=d.k;closeOv();setTab('lobby');toast(`已切換到${COURSES[d.k].name}`)},
+ invite:d=>{const t=TASKS.find(x=>x.id===d.t),nm=P[d.id].name,msg={answers:'下次小考前要不要一起對一下答案？',seat:'下次上課要不要坐一起？',lunch:'下次下課要不要一起去吃飯？',cafe:'有空要不要一起去喝咖啡？'}[d.t];
+  sheet(`<h3>約${nm}「${t.name}」</h3><p class="muted">${nm}答應後，到時候兩支手機靠近，就會自動完成這件事</p><p class="lbl">什麼時候？</p><div class="radios">${['下次上課','這週找時間','下次遇到時'].map((w,i)=>`<label class="radio"><input type="radio" name="when" value="${w}" ${i?'':'checked'}><span>${w}</span></label>`).join('')}</div><label class="lbl" for="invMsg">想說的話</label><textarea class="field" id="invMsg">${msg}</textarea><button class="btn coral big" data-act="sendInvite" data-id="${d.id}" data-t="${d.t}">送出邀請</button>`)},
+ sendInvite:d=>{const id=d.id,t=TASKS.find(x=>x.id===d.t),w=(ov.querySelector('input[name=when]:checked')||{}).value||'下次上課',m=(($('#invMsg')||{}).value||'').trim()||t.name;
+  if(!S.chats[id])S.chats[id]={msgs:[{from:'sys',t:`你和${P[id].name}之前一起做過任務`}],n:0,started:true};S.chats[id].msgs.push({from:'me',t:`${m}（${w}）`});closeOv();toast(`已傳給${P[id].name}`);
+  later(()=>{(S.inv[id]=S.inv[id]||{})[t.id]=w;const c=S.chats[id];c.msgs.push({from:'them',t:'好呀！到時候見～'},{from:'sys',t:`你們約好了：${t.name} · ${w}`});if(top().id==='friend'||top().id==='chat')render();
+   banner.innerHTML=`${av(id,38)}<div><b>${P[id].name}答應了！</b><small>${t.name} · ${w}</small></div><button class="btn coral" data-act="bannerChat" data-id="${id}">看訊息</button><button class="bx" data-act="hideBanner" aria-label="關閉通知">${I.x}</button>`;banner.classList.add('on')},2500)},
+ group:()=>go('group'),
+ pickColor:(d,b)=>{if(b.classList.contains('locked')){const price=AVC.find(x=>x[0]===d.c)[2];sheet(`<h3>解鎖「${d.n}」？</h3><div style="display:flex;align-items:center;gap:14px;margin:12px 0 16px">${avT(d.c,S.me.hair,64)}<p style="margin:0">用 <b>${price} 金幣</b>解鎖這個顏色<br><small style="color:var(--ink2)">你現在有 ${S.coins} 金幣</small></p></div><button class="btn coral big" data-act="buyColor" data-c="${d.c}">解鎖</button><button class="btn ghost" data-act="close" style="width:100%">先不用</button>`);return}
+  screen.querySelectorAll('[data-act=pickColor]').forEach(x=>x.setAttribute('aria-pressed',x===b));mePreview()},
+ pickHair:(d,b)=>{screen.querySelectorAll('[data-act=pickHair]').forEach(x=>x.setAttribute('aria-pressed',x===b));mePreview()},
+ buyColor:d=>{const price=AVC.find(x=>x[0]===d.c)[2];if(S.coins<price){toast('金幣不夠：一起做任務、回答懸賞問題都能賺金幣');return}S.coins-=price;S.me.owned.push(d.c);closeOv();const b=screen.querySelector(`[data-act=pickColor][data-c="${d.c}"]`);if(b){b.classList.remove('locked');b.dataset.price='';screen.querySelectorAll('[data-act=pickColor]').forEach(x=>x.setAttribute('aria-pressed',x===b))}const cn=screen.querySelector('.coinN');if(cn)cn.textContent=S.coins;mePreview();toast('解鎖成功，記得按儲存')},
+ seekSave:()=>{S.grp.seeking=$('#seekOn').checked;S.grp.note=($('#seekNote').value||'').trim();render();toast(S.grp.seeking?'同學會看到你在找組員':'已設定為不公開')},
+ applyGroup:d=>{const gr=GROUPS.find(x=>x.id===d.g);S.grp.applied[gr.id]=true;render();toast(`已送出申請，等${P[gr.lead].name}那組回覆`);
+  later(()=>{if(S.grp.joined)return;S.grp.joined=gr.id;if(top().id==='group'||top().id==='lobby')render();modal(`<div class="center"><div class="done">${I.bigcheck}</div><h3>${P[gr.lead].name}那組接受你了！</h3><p style="margin:6px 0 16px;color:var(--ink2)">題目：${gr.topic}<br>分組名單會同步到 NTU COOL</p></div><button class="btn coral big" data-act="groupChat" data-g="${gr.id}">${I.chat}和組員聊聊</button><button class="btn ghost" data-act="closeRender">晚點再說</button>`)},3000)},
+ groupChat:d=>{const gr=GROUPS.find(x=>x.id===d.g),id=gr.lead;if(!S.chats[id]){S.pokes[id]='ok';S.chats[id]={msgs:[{from:'sys',t:`你加入了${P[id].name}那組，${P[id].name}也加入了你的同學清單`},{from:'them',t:gr.hi}],n:0,started:true};addFriend(id);renderTabs()}closeOv();go('chat',{id})},
+ inviteSeek:d=>{S.askPre[d.id]=`${P[d.id].name}嗨，我也還沒有期末報告的組，要不要一起？`;S.tipSet=0;go('ask',{id:d.id})},
+ meChip:(d,b)=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('hl',on)},
+ meAdd:d=>{const inp=$('#add-'+d.g),v=(inp.value||'').trim();if(!v)return;const box=$('#chips-'+d.g);if([...box.querySelectorAll('[data-act=meChip]')].some(x=>x.dataset.v===v)){toast('已經有了');return}box.insertAdjacentHTML('beforeend',`<button class="chip hl" data-act="meChip" data-g="${d.g}" data-v="${esc(v)}" aria-pressed="true">${esc(v)}</button>`);inp.value=''},
+ meSave:()=>{const pick=g=>[...screen.querySelectorAll(`[data-act=meChip][data-g=${g}][aria-pressed=true]`)].map(x=>x.dataset.v);const sw=screen.querySelector('[data-act=pickColor][aria-pressed=true]'),hr=screen.querySelector('[data-act=pickHair][aria-pressed=true]');S.me=Object.assign({},S.me,{color:sw?sw.dataset.c:S.me.color,hair:hr?+hr.dataset.h:S.me.hair,nick:($('#meNick').value||'').trim(),traits:pick('traits'),interests:pick('interests')});back();toast('自介已儲存，同學點你的頭像就會看到')},
+ roll:()=>{modal(`<div class="center"><div class="poked" style="color:var(--coral)">${I.pinBig}</div><h3>定位點名中…</h3><p class="muted">確認你在${CC().room}</p></div>`);later(()=>{S.rollBy[S.course]=CC().rollAt;if(top().id==='lobby')render();modal(`<div class="center"><div class="done">${I.bigcheck}</div><h3>點名成功</h3><p style="margin:6px 0 16px;color:var(--ink2)">${CC().rollAt} · ${CC().name}<br>出席紀錄已同步到 NTU COOL</p></div><button class="btn coral big" data-act="close">好</button>`)},1300)},
+ qa:()=>go('qa'),
+ tAns:()=>{const v=($('#tIn')||{}).value||'';if(!v.trim()){toast('先寫下你的例子');return}S.qa.tAns=v.trim();render();later(()=>{S.qa.tScore=true;if(top().id==='qa')render();toast('老師給你 +1 課堂發言分')},3500)},
+ hand:()=>{S.qa.hand=!S.qa.hand;render();if(S.qa.hand)toast('已舉手，老師會依順序點人')},
+ yuOpen:()=>{S.qa.yu.open=true;render();const t=$('#yuIn');if(t)t.focus()},
+ yuSend:()=>{const y=S.qa.yu,v=(($('#yuIn')||{}).value||'').trim();y.ans=v||CC().yuA;render();
+  later(()=>{y.adopt=true;S.coins+=20;S.foodItems++;if(top().id==='qa')render();
+   modal(`<div class="center"><div class="done">${I.bigcheck}</div><h3>宥辰採納了你的答案！</h3><p style="margin:6px 0 14px">系統發給你 <b>20 金幣</b><br>宥辰還送你一份謝禮：寵物飼料 ×1</p></div><div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--surf);margin-bottom:12px">${av('yu',40)}<p style="margin:0;font-size:15px"><b>宥辰</b>戳了你一下：「${INQ('yu')}」</p></div><button class="btn coral big" data-act="pokeBack" data-id="yu">${I.poke}回戳</button><button class="btn ghost" data-act="close">先不要</button>`)},2000)},
+ askQ:()=>{const d0=S.bountyLeft>=10?10:0;sheet(`<h3>我要發問</h3><label class="sr" for="qText">你的問題</label><textarea class="field" id="qText" placeholder="${CC().qHolder}"></textarea>
+<label class="switch"><span>匿名發問<small style="display:block;color:var(--ink2);font-size:13px">別人只會看到「匿名同學」</small></span><input type="checkbox" id="qAnon" checked></label>
+<p class="lbl" style="margin:10px 0 6px">懸賞金幣（系統發放，今天還有 ${S.bountyLeft} 金幣額度）</p><div class="seg seg3" role="group" aria-label="懸賞金幣">${[0,10,20].map(v=>`<button data-act="pickBounty" data-v="${v}" aria-pressed="${v===d0}" class="${v===d0?'on':''}" ${v>S.bountyLeft?'disabled':''}>${v?v+' 金幣':'不懸賞'}</button>`).join('')}</div>
+<button class="btn coral big" data-act="postQ">送出問題</button>`)},
+ pickBounty:(d,b)=>{ov.querySelectorAll('[data-act=pickBounty]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
+ postQ:()=>{const t=(($('#qText')||{}).value||'').trim()||CC().qDefault,anon=$('#qAnon').checked,sel=ov.querySelector('[data-act=pickBounty][aria-pressed=true]'),b=sel?+sel.dataset.v:0;S.bountyLeft-=b;const q={t,anon,b,ans:null,adopt:false,gift:'',giftDone:false};S.qa.mine.unshift(q);closeOv();render();toast('問題已送出');
+  later(()=>{const by=S.course==='prog'?'lin':'ting';q.ans={id:by,t:CC().qAns(t)};if(top().id==='qa')render();toast(`${P[by].name}回答了你的問題`)},3000)},
+ adopt:d=>{const q=S.qa.mine[+d.i];q.adopt=true;render();if(q.b)toast(`系統發給${P[q.ans.id].name} ${q.b} 金幣`);A.gift(d)},
+ gift:d=>{const q=S.qa.mine[+d.i];sheet(`<h3>送謝禮給${P[q.ans.id].name}</h3><p class="muted">謝禮由系統提供，不用花你的金幣</p><div class="radios">${['寵物飼料','貼圖「謝啦」'].map(g=>`<button class="radio" style="width:100%;background:#fff" data-act="giveGift" data-i="${d.i}" data-g="${g}"><span><b>${g}</b></span></button>`).join('')}</div><button class="btn ghost" data-act="giveGift" data-i="${d.i}" data-g="" style="width:100%">先不用</button>`)},
+ giveGift:d=>{const q=S.qa.mine[+d.i];q.gift=d.g;q.giftDone=true;closeOv();render();if(d.g)toast(`已送出${d.g}`)},
+ thankPoke:d=>{const q=S.qa.mine[+d.i],id=q.ans.id;S.askPre[id]=`${P[id].name}嗨，謝謝你回答我的問題！`;S.tipSet=0;go('ask',{id})},
+ contactReq:d=>sheet(`<h3>想和${P[d.id].name}交換聯絡方式嗎？</h3><p class="muted">對方同意後，你們才會互相看到。如果對方還沒準備好，你只會看到「再等等」。</p><div class="radios">${['LINE','IG'].map((k,i)=>`<label class="radio"><input type="radio" name="ct" value="${k}" ${i?'':'checked'}><span>${k}</span></label>`).join('')}</div><button class="btn coral big" data-act="sendContact" data-id="${d.id}">送出邀請</button>`),
+ sendContact:d=>{const id=d.id,v=ov.querySelector('input[name=ct]:checked'),k=v?v.value:'LINE';closeOv();toast(`已送出，等${P[id].name}回應`);
+  later(()=>{const f=S.fr[id];f.tasks.contact=1;f.cid=id==='lin'?(k==='LINE'?'LINE：lin.ntu':'IG：@lin.reads'):`${k}：${id}.ntu`;const r=addPts(id,10);if(top().id==='friend')render();
+   modal(`<div class="center"><div class="done">${I.bigcheck}</div><h3>${P[id].name}也想交換！</h3><p class="cid">${esc(f.cid)}</p><p style="margin:8px 0 14px;color:var(--ink2)">你們已經可以自己約了，之後的任務都是選擇性的。<br>金幣 +10</p></div><button class="btn coral big" data-act="feel" data-id="${id}" data-t="contact" data-h="${r.hatch?1:0}">留下社交感受紀錄</button><button class="btn ghost" data-act="after" data-id="${id}" data-h="${r.hatch?1:0}">好</button>`)},2600)},
+ pickFriend:()=>sheet(`<h3>選擇同學</h3><p class="muted">要和誰一起冒險？</p><div class="radios">${S.order.map(id=>`<button class="radio" style="width:100%;background:#fff" data-act="setAdvFriend" data-id="${id}">${av(id,36)}<span><b>${P[id].name}</b><small>Level ${lvl(S.fr[id].pts)}${S.fr[id].pet?` · 一起養${S.fr[id].pet}`:''}</small></span></button>`).join('')}</div>`),
+ setAdvFriend:d=>{S.adv.friend=d.id;closeOv();render()},
+ pickSet:()=>sheet(`<h3>選擇副本</h3><div class="radios">${Object.entries(SETS).map(([k,s])=>`<button class="radio" style="width:100%;background:#fff" data-act="setSet" data-k="${k}"><span><b>${s.name}</b><small>${s.places.map(p=>p.name).join('、')}</small></span></button>`).join('')}</div>`),
+ setSet:d=>{S.adv.set=d.k;S.adv.chosen=true;closeOv();render()},
+ place:d=>{if(!S.adv.friend){toast('先選擇要一起冒險的同學');A.pickFriend();return}S.fight=null;go('ar',{i:+d.i})},
+ morePlaces:()=>toast('更多地點還在開發中'),
+ arEgg:()=>{const f=S.fr[S.adv.friend];sheet(`<h3>選擇 QQ 蛋</h3>${f.pet?`<div class="erow">${petSvg(56,f)}<div><b>${f.pet}</b><p>帶${f.pet}一起冒險，打怪時會幫忙</p></div></div><button class="btn coral big" data-act="close" style="margin-top:14px">帶${f.pet}出門</button>`:`<p class="muted">你和${P[S.adv.friend].name}還沒有孵化的 QQ 蛋。先一起做任務吧！</p>`}`)},
+ arChat:()=>{const id=S.adv.friend;if(S.chats[id]){go('chat',{id})}else toast(`你和${P[id].name}還沒有聊過天`)},
+ scan:()=>{S.fight={stage:'scan',hp:100};render();later(()=>{if(S.fight&&S.fight.stage==='scan'&&top().id==='ar'){S.fight.stage='found';render()}},1600)},
+ fight:()=>{S.fight.stage='fight';render();const fr=S.adv.friend;fightInt=setInterval(()=>{if(!S.fight||S.fight.stage!=='fight'||top().id!=='ar'){stopFight();return}dmg(6,`${P[fr].name} -6`,true)},1000)},
+ hit:()=>{if(S.fight&&S.fight.stage==='fight')dmg(12,'-12',false)},
+ game:d=>{const g=GAMES[+d.i];if(!g.ok){toast(`${g.name}還在開發中，先玩圈圈叉叉吧`);return}if(!S.order.length){toast('還沒有同學');return}sheet(`<h3>要和誰一起玩？</h3><div class="radios">${S.order.map(id=>`<button class="radio" style="width:100%;background:#fff" data-act="startTtt" data-id="${id}">${av(id,36)}<span><b>${P[id].name}</b><small>Level ${lvl(S.fr[id].pts)}</small></span></button>`).join('')}</div>`)},
+ gameCat:()=>sheet(`<h3>遊戲分類</h3><div class="radios">${['益智遊戲','派對遊戲','運動遊戲'].map((c,i)=>`<button class="radio" style="width:100%;background:#fff" data-act="${i?'soon':'close'}"><span><b>${c}</b><small>${i?'開發中':'五子棋、圍棋、象棋、圈圈叉叉…'}</small></span></button>`).join('')}</div>`),
+ gmode:d=>{S.gmode=d.m;render()},
+ startTtt:d=>{closeOv();S.game={b:Array(9).fill(''),turn:'me',over:null,id:d.id,reward:''};go('ttt',{id:d.id})},
+ cell:d=>{const g=S.game,i=+d.i;if(!g||g.over||g.turn!=='me'||g.b[i])return;g.b[i]='o';if(!judge())g.turn='bot',later(botMove,700);render()},
+ again:d=>{S.game={b:Array(9).fill(''),turn:'me',over:null,id:d.id,reward:''};render()}
+};
+function dmg(n,label,friend){const F=S.fight;F.hp=Math.max(0,F.hp-n);const hp=$('#hp');if(hp)hp.style.width=F.hp+'%';const m=$('#mon');if(m){const s=document.createElement('span');s.className='dmg'+(friend?' f':'');s.textContent=label;m.appendChild(s);setTimeout(()=>s.remove(),700)}
+ if(F.hp<=0){stopFight();F.stage='won';const id=S.adv.friend,r=addPts(id,10);render();sheet(`<div class="center"><div class="done">${I.bigcheck}</div><h3>打倒了報告拖延怪！</h3><p style="margin:6px 0 16px">和${P[id].name}一起冒險：金幣 <b>+10</b>${r.up?`<br><b style="color:var(--coral-d)">寵物升到 Lv${r.lv}！</b>`:''}</p></div><button class="btn coral big" data-act="tab" data-t="adv">回到冒險任務</button>`);rewardThen(id,r)}}
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const winner=b=>{for(const [a,c,e] of LINES)if(b[a]&&b[a]===b[c]&&b[a]===b[e])return b[a];return b.every(Boolean)?'draw':null};
+function judge(){const g=S.game,w=winner(g.b);if(!w)return false;g.over=w==='o'?'me':w==='x'?'bot':'draw';const n=S.gmode==='offline'?10:5,r=addPts(g.id,n);g.reward=`和${P[g.id].name}玩了一局，金幣 +${n}${S.gmode==='offline'?'（實體 ×2）':''}${r.up?`，升到 Lv${r.lv}`:''}`;rewardThen(g.id,r);return true}
+function botMove(){const g=S.game;if(!g||g.over||top().id!=='ttt')return;const b=g.b,free=b.map((v,i)=>v?null:i).filter(v=>v!==null);
+ const tryFor=m=>{for(const i of free){b[i]=m;const w=winner(b)===m;b[i]='';if(w)return i}return null};
+ let i=tryFor('x');if(i===null)i=tryFor('o');if(i===null&&!b[4])i=4;if(i===null)i=free[Math.floor(Math.random()*free.length)];
+ b[i]='x';if(!judge())g.turn='me';render()}
+
+/* ---------- events ---------- */
+function logIt(act,el){const s=Math.round((Date.now()-S.t0)/1000);const lab=(el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,24);S.log.push([`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`,top().id,act,lab]);$('#logn').textContent=S.log.length}
+phone.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!phone.contains(b)||b.disabled)return;const act=b.dataset.act;logIt(act,b);const fn=A[act];if(fn)fn(b.dataset,b,e)});
+screen.addEventListener('submit',e=>{if(e.target.id!=='composer')return;e.preventDefault();const id=e.target.dataset.id,inp=$('#msgIn'),t=inp.value.trim();if(!t)return;S.chats[id].msgs.push({from:'me',t});inp.value='';S.log.push(['',top().id,'sendMsg',t.slice(0,24)]);$('#logn').textContent=S.log.length;refreshMsgs(id);botReply(id,t)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeOv()});
+
+/* ---------- fit ---------- */
+function fit(){const native=innerWidth<=500;document.body.classList.toggle('native',native);if(native)return;const s=Math.min(1,(innerHeight-28)/866,(innerWidth-24)/412);document.documentElement.style.setProperty('--s',s.toFixed(4))}
+addEventListener('resize',fit);fit();
+document.addEventListener('wheel',e=>{if(e.target.closest('.body,.sheet,.modal'))return;const t=document.querySelector('.sheet,.modal')||document.querySelector('.screen .body');if(t){t.scrollTop+=e.deltaY;e.preventDefault()}},{passive:false});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const t=document.querySelector('.sheet,.modal')||document.querySelector('.screen .body');if(!t)return;const m={ArrowDown:60,ArrowUp:-60,PageDown:t.clientHeight*.8,PageUp:-t.clientHeight*.8,' ':t.clientHeight*.8};if(e.key in m&&!/BUTTON/.test(document.activeElement.tagName)||e.key.startsWith('Arrow')||e.key.startsWith('Page')){if(e.key in m){t.scrollTop+=m[e.key];e.preventDefault()}}});
+render();
+}
+</script>
+</body>
+</html>
